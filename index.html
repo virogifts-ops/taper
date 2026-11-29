@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taper">
+<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFZ0lEQVR4nO3dsW5UVxCHcR5qijAFShHoqHghiCANficgsSw7pDAPkFhU4dLxBAfdFZZQlEi2d9czOfdX/Nu7585883lWiLMP4sccogYxSQ0eVB9A1CAADQIiSIYGQU5fAytHgyZIAhoEBiEYGgQxeQ2sHA2aIAloEBiEYGgQxOQ1sHI0aIIkoEFgEIKhQRCT18DK0aAJkoAGgUEIhgZBTF4DK0eDJkgCGgQGIRgaBDF5DawcDZogCWgQGIRgaBDE5DWwcjRogiSgQWAQgqFBEJPXwMrRoAmSgAaBQQiGBkFMXgMrR4MmSAIaBAYhGBoEMXkNrBwNmiAJaBAYhGBoEMTkNbByNGiCJKBBYBCCoUEQk9fAytGgCZKABoFBCIYGQUxeAytHgyZIAhoEBiEYGgQxeQ2sHA2aIAloEBiEYGgQxOQ1aL9yPHz8aPx88st4+/50XH3+OP7+suyV9Rnrs16cvNo9u/r9JLcD9JNnT8fZh4u9If6vnF2e7z6j+j0l5wd6tecxYf4eaqbO8n5PD/S6Zhwb5us8f/2y/H0l5wb63R+n9wb0m99/K39fybmB/mvZ/wvgTbN+VvX7Ss4N9H3BfJ3q95UENKANQjA0Q8fEg2DlsHKMaggBbYcuByeahqEZelRDCGiGLgcnmoahGXpUQwhohi4HJ5qGoRl6VEMIaIYuByeahqEZelRDCGiGLgcnmoahGXpUQwhohi4HJ5qGoRl6VEMIaIYuByeahqEZelRDCGiGLgcnmoahGXpUQwhohi4HJ5qGoRl6VEMI6AaGdudelsPL0AcC2p17WQ4uoA9kaHfuZTm0gD7gyuHOvSyHFtAHBNqde1kOLaAPCLQ797IcWkAfEGh37mU5tIAG9KgGDdBNbx/tei7JXQ38SyGgx0zDAGhAj2oIAW3lKAcnmoahGXpUQwhohi4HJ5qGoRl6VEMIaIYuByeahqEZuhxCQDN0OTjRNAzN0KMaQkAzdDk40TQMzdCjGkJAM3Q5ONE0DM3QoxpCQDN0OTjRNAzN0KMaQkAzdDk40TQMzdCjGkJAM3Q5ONE0DD2ZoR8+frS7DOft+9Nx9fnj3p+/PmN91ouTV7tnVwML6A39J9knz56Osw8XRzvL2eX57jOqoWXoDQDtzr3c1cHKMQnQ7txLQM9kaHfuJaBnAtqdewnomYDueq7wpbB3g5xrAfRdphQ4cwxaMHTvBjnXAmiG3u6gBUP3bpBzLYBm6O0OWjB07wY51wJoht7uoAVD926Qcy2AZujtDlowdO8GOdcCaIbe7qAFQ/dukHMtgGbo7Q5aMHTvBjnXAmiG3u6gBUP3bpBzLYBm6O0OWjB07wY51wJoht7uoAVD926Qcy2AZujtDlowdO8GOdcCaIbe7qAFQ/dukHMtgL7LlN7n1VZ/frpyri/HqRdDN7980LmWW9UL0N+KsN4Yf19AP3/98saFd67lVvUC9PcXeF+eHx3m9TN++OnmP7XgXOe3qheg//kTC0eE+q4/seBc2TZtb/C/zmqD9U/curcd4ovi+ow3F7/unrmPaZwry9n4XwItahCABkFstAYM3aAJkoAGgUEIhgZBTF4DK0eDJkgCGgQGIRgaBDF5DawcDZogCWgQGIRgaBDE5DWwcjRogiSgQWAQgqFBEJPXwMrRoAmSgAaBQQiGBkFMXgMrR4MmSAIaBAYhGBoEMXkNrBwNmiAJaBAYhGBoEMTkNbByNGiCJKBBYBCCoUEQk9fAytGgCZKABoFBCIYGQUxeAytHgyZIAhoEBiEYGgQxeQ2sHA2aIAloEBiEYGgQxOQ1sHI0aIIkoEFgEIKhQRCT18DK0aAJkoAGgUGIf6nBV47BTW0+a+VZAAAAAElFTkSuQmCC">
+<title>Taper</title>
+<style>:root{--bg:#f5f5f2;--card:#fff;--text:#1c1d1b;--muted:#63665f;--border:#d6d8d2;--accent:#34403a;--on:#fff;--green:#4f8a63;--greenbg:#e7f1e9;--amber:#a66a00;--amberbg:#fcf0d6;--bar:#7d867f;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121311;--card:#1d1f1c;--text:#edeeea;--muted:#a3a79e;--border:#3b3e38;--accent:#d5ddd7;--on:#161816;--green:#8cc59e;--greenbg:#1e2d22;--amber:#e7b45a;--amberbg:#332913;--bar:#8f978f}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:auto;display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+h1{font-size:26px}h2{font-size:19px}.muted{color:var(--muted)}.small,small{font-size:12px}.grow{flex:1}.center{text-align:center}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+button,.file{font:inherit;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:12px;min-height:44px;min-width:44px;padding:8px 14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button:active{opacity:.6}button:disabled{opacity:.4}
+button.primary,button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button.tall{min-height:64px;font-size:21px}.start{align-self:flex-start}
+.banner{background:var(--card);border-color:var(--accent);text-align:left;padding:14px}
+.seg,.actions{display:flex;gap:8px;align-items:center}.seg{flex-wrap:wrap}.seg button{flex:1}
+.substance.not_logged{border:2px dashed var(--border)}.substance.on_target{background:var(--greenbg);border-color:var(--green)}.substance.above_target{background:var(--amberbg);border-color:var(--amber)}
+button.big{border:0;padding:0;text-align:left;font-size:52px;line-height:1.2;font-weight:700}.not_logged .big{color:var(--muted)}
+.strip{display:flex;justify-content:space-between}.strip button{border:0;padding:4px 0;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);font-size:12px;line-height:18px}.dot.filled{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:44px}.row input{width:28px;height:28px;accent-color:var(--accent)}
+input:not([type=checkbox]):not([type=file]),textarea{font:18px -apple-system,system-ui,sans-serif;min-height:44px;width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.file{display:flex;align-items:center;justify-content:center;position:relative}.file input{position:absolute;inset:0;opacity:0}
+.nav{display:flex;justify-content:space-between;align-items:center}
+a{color:var(--text);min-height:44px;display:flex;align-items:center}
+svg{width:100%;height:auto;overflow:visible}.bar{fill:var(--bar)}.bar.on_target{fill:var(--green)}.bar.above_target{fill:var(--amber)}.bar.zero{fill:var(--text)}
+.missing{stroke:var(--muted);stroke-width:.6;stroke-dasharray:3 2}.hatchline{stroke:var(--muted);stroke-width:1.2;opacity:.5}.axis{stroke:var(--muted)}.target{fill:none;stroke:var(--text);stroke-width:2}
+.axislabels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.axislabels span{flex:1;text-align:center}.axislabels span:only-of-type{text-align:left}
+button.day{width:100%;display:flex;gap:8px;align-items:center;text-align:left;font-weight:400;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:10px 0}button.day:disabled{opacity:1}
+.chip{font-size:12px;border:1px solid var(--border);border-radius:8px;padding:4px 6px}.chip.on_target{background:var(--greenbg)}.chip.above_target{background:var(--amberbg)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted);min-height:56px}nav button[aria-current]{color:var(--text)}nav span{position:relative;font-size:18px}
+nav i{position:absolute;top:-4px;right:-14px;background:var(--accent);color:var(--on);border-radius:8px;font:700 11px/16px system-ui;width:16px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:14px;z-index:2}
+</style>
+</head>
+<body>
+<div id="app"><noscript>Taper needs JavaScript.</noscript></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>"use strict";
+(() => {
+  // src/datefns.ts
+  var p = (n) => String(n).padStart(2, "0");
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var parseISO = (s) => {
+    const [y, m, d] = s.split("-").map(Number);
+    return new Date(y, m - 1, d, 12);
+  };
+  var addDays = (d, n) => {
+    const x = new Date(d);
+    x.setDate(x.getDate() + n);
+    return x;
+  };
+  var getDay = (d) => d.getDay();
+  var serial = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+  var differenceInCalendarDays = (a, b) => serial(a) - serial(b);
+  function format(d, pattern) {
+    const day = DAYS[d.getDay()], month = MONTHS[d.getMonth()];
+    const tokens = {
+      yyyy: String(d.getFullYear()),
+      MMMM: month,
+      MMM: month.slice(0, 3),
+      MM: p(d.getMonth() + 1),
+      dd: p(d.getDate()),
+      d: String(d.getDate()),
+      EEEEE: day[0],
+      EEEE: day,
+      EEE: day.slice(0, 3)
+    };
+    return pattern.replace(/yyyy|MMMM|MMM|MM|dd|d|EEEEE|EEEE|EEE/g, (t) => tokens[t]);
+  }
+
+  // src/lib/dates.ts
+  var toDateString = (d) => format(d, "yyyy-MM-dd");
+  var todayString = (now = /* @__PURE__ */ new Date()) => toDateString(now);
+  var shiftDate = (date, days) => toDateString(addDays(parseISO(date), days));
+  var daysBetween = (later, earlier) => differenceInCalendarDays(parseISO(later), parseISO(earlier));
+  var weekdayOf = (date) => getDay(parseISO(date));
+  var formatDate = (date, pattern = "EEE d MMM") => format(parseISO(date), pattern);
+  var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function dateRange(start, end) {
+    const out = [];
+    for (let d = start; d <= end; d = shiftDate(d, 1)) out.push(d);
+    return out;
+  }
+  var weekStartFor = (date, reviewWeekday) => shiftDate(date, -((weekdayOf(date) - reviewWeekday + 7) % 7));
+  var nextReviewDay = (today2, reviewWeekday) => shiftDate(weekStartFor(today2, reviewWeekday), 7);
+  var reviewWindow = (r) => ({ start: shiftDate(r, -7), end: shiftDate(r, -1) });
+  var isReviewEligible = (r, firstLog) => firstLog !== null && daysBetween(r, firstLog) >= 3;
+  var canEditDate = (date, today2) => date <= today2 && daysBetween(today2, date) <= 30;
+
+  // src/lib/export.ts
+  function csvCell(v) {
+    if (v === null) return "";
+    let s = String(v);
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+  function toCsv(logs) {
+    const cols = ["log_date", "cigarettes", "weed", "weed_unit", "note", "updated_at"];
+    return [cols.join(","), ...logs.map((l) => cols.map((c) => csvCell(l[c])).join(","))].join("\n") + "\n";
+  }
+
+  // src/lib/averages.ts
+  function valueOf(log, s, unit) {
+    if (!log) return null;
+    if (s === "cigarettes") return log.cigarettes;
+    if (unit && log.weed_unit !== unit) return null;
+    return log.weed;
+  }
+  function computeAverage(logs, s, start, end, unit) {
+    const values = logs.filter((l) => l.log_date >= start && l.log_date <= end).map((l) => valueOf(l, s, unit)).filter((v) => v !== null);
+    const total = Math.round(values.reduce((a, b) => a + b, 0) * 10) / 10;
+    return { total, loggedDays: values.length, average: values.length ? total / values.length : null };
+  }
+
+  // src/lib/values.ts
+  var MAX_VALUE = { cigarettes: 200, weed: 1e3 };
+  var NOTE_MAX = 140;
+  var precisionFor = (s, unit) => s === "weed" && unit === "grams" ? 0.1 : 1;
+  function clampValue(s, unit, value) {
+    const clamped = Math.min(MAX_VALUE[s], Math.max(0, value));
+    return precisionFor(s, unit) === 1 ? Math.round(clamped) : Math.round(clamped * 10) / 10;
+  }
+  function parseValue(s, unit, text) {
+    const t = text.trim().replace(",", ".");
+    if (t === "") return null;
+    const n = Number(t);
+    return Number.isFinite(n) ? clampValue(s, unit, n) : null;
+  }
+  var trackedSubstances = (s) => [
+    ...s.track_cigarettes ? ["cigarettes"] : [],
+    ...s.track_weed ? ["weed"] : []
+  ];
+  var substanceName = (s) => s === "cigarettes" ? "Cigarettes" : "Weed";
+  var formatValue = (v) => v === null ? "—" : String(Math.round(v * 10) / 10);
+  var targetLabel = (v) => v === null ? "Baseline week — no target yet" : `Target: ${formatValue(v)}/day`;
+
+  // src/lib/targets.ts
+  var MIN_LOGGED_DAYS = 4;
+  var EPS = 1e-9;
+  var hasEnoughData = (loggedDays) => loggedDays >= MIN_LOGGED_DAYS;
+  var gateMessage = (n) => `Log at least 4 days in a week to get a target. You logged ${n}.`;
+  function stepFor(s, average, settings) {
+    if (s === "cigarettes") return settings.step_cigarettes;
+    if (settings.step_weed_mode === "absolute") return settings.step_weed;
+    return Math.max(0.1, average * settings.step_weed_percent / 100);
+  }
+  function applyPrecision(raw, precision) {
+    const perUnit = Math.round(1 / precision);
+    return Math.max(0, Math.floor(raw * perUnit + EPS) / perUnit);
+  }
+  function suggestTarget(s, average, settings) {
+    const step = stepFor(s, average, settings);
+    if (average <= step + EPS) return 0;
+    return applyPrecision(average - step, precisionFor(s, settings.weed_unit));
+  }
+  function activeRow(targets, date) {
+    let best = null;
+    for (const t of targets) {
+      if (t.week_start <= date && (!best || t.week_start > best.week_start)) best = t;
+    }
+    return best;
+  }
+  function activeTarget(targets, date, s, unit) {
+    const row = activeRow(targets, date);
+    if (!row) return null;
+    if (s === "cigarettes") return row.cigarettes_target;
+    return row.weed_unit === unit ? row.weed_target : null;
+  }
+  function dayState(value, target) {
+    if (value === null) return "not_logged";
+    if (target === null) return "no_target";
+    return value <= target + EPS ? "on_target" : "above_target";
+  }
+
+  // src/lib/history.ts
+  function buildHistory(logs, targets, s, today2, range2, currentUnit) {
+    const byDate = new Map(logs.map((l) => [l.log_date, l]));
+    const start = shiftDate(today2, -(range2 - 1));
+    const days = dateRange(start, today2).map((date) => {
+      const log = byDate.get(date);
+      const value = valueOf(log, s);
+      const unit2 = s === "weed" && value !== null ? log.weed_unit : null;
+      const target = activeTarget(targets, date, s, unit2 ?? currentUnit);
+      return { date, value, unit: unit2, target, state: dayState(value, target) };
+    });
+    const counts = /* @__PURE__ */ new Map();
+    for (const d of days) if (d.unit) counts.set(d.unit, (counts.get(d.unit) ?? 0) + 1);
+    const unit = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? currentUnit;
+    const mixedUnits = counts.size > 1;
+    const avg = computeAverage(logs, s, start, today2);
+    return { days, loggedDays: avg.loggedDays, average: mixedUnits ? null : avg.average, mixedUnits, unit };
+  }
+
+  // src/lib/review.ts
+  function buildReview(logs, targets, settings, r) {
+    const { start, end } = reviewWindow(r);
+    return trackedSubstances(settings).map((substance) => {
+      const unit = substance === "weed" ? settings.weed_unit : void 0;
+      const avg = computeAverage(logs, substance, start, end, unit);
+      const enough = hasEnoughData(avg.loggedDays);
+      return {
+        substance,
+        ...avg,
+        enough,
+        suggestion: enough && avg.average !== null ? suggestTarget(substance, avg.average, settings) : null,
+        previousTarget: activeTarget(targets, shiftDate(r, -1), substance, settings.weed_unit),
+        otherUnitDays: unit ? computeAverage(logs, substance, start, end).loggedDays - avg.loggedDays : 0
+      };
+    });
+  }
+  var actionable = (review) => review.filter((x) => x.enough).map((x) => x.substance);
+  function chosenValue(x, c, unit) {
+    if (!x.enough || !c) return x.previousTarget;
+    if (c.action === "accept") return x.suggestion;
+    if (c.action === "keep") return x.previousTarget;
+    return clampValue(x.substance, unit, c.value);
+  }
+  function buildTargetRow(review, choices2, settings, r, createdAt) {
+    const missing = actionable(review).filter((s) => !choices2[s]);
+    if (missing.length) throw new Error(`Missing choice for ${missing.join(", ")}`);
+    const find = (s) => review.find((x) => x.substance === s);
+    const value = (s) => {
+      const x = find(s);
+      return x ? chosenValue(x, choices2[s], settings.weed_unit) : null;
+    };
+    const actions2 = actionable(review).map((s) => choices2[s].action);
+    const source = actions2.includes("adjust") ? "adjusted" : actions2.includes("accept") ? "suggested_accepted" : "kept_same";
+    const weed = value("weed");
+    return {
+      week_start: r,
+      cigarettes_target: value("cigarettes"),
+      weed_target: weed,
+      weed_unit: weed === null ? null : settings.weed_unit,
+      source,
+      avg_cigarettes: find("cigarettes")?.average ?? null,
+      avg_weed: find("weed")?.average ?? null,
+      logged_days: Math.max(0, ...review.map((x) => x.loggedDays)),
+      created_at: createdAt
+    };
+  }
+  function buildPauseRow(review, settings, r, createdAt) {
+    if (review.every((x) => x.previousTarget === null)) return null;
+    const choices2 = {};
+    for (const x of review) choices2[x.substance] = { action: "keep" };
+    return buildTargetRow(review, choices2, settings, r, createdAt);
+  }
+  function reviewAvailability(today2, settings, firstLog, targets, states) {
+    const weekStart = weekStartFor(today2, settings.review_weekday);
+    const none = { weekStart, status: "none" };
+    if (!trackedSubstances(settings).length || !isReviewEligible(weekStart, firstLog)) return none;
+    const latest = activeRow(targets, today2);
+    if (latest && daysBetween(weekStart, latest.week_start) < 7) return none;
+    const state = states.find((s) => s.week_start === weekStart);
+    if (!state) return { weekStart, status: "open" };
+    if (state.status === "snoozed" && state.until && today2 >= state.until) return { weekStart, status: "open" };
+    return { weekStart, status: "closed" };
+  }
+  function isTargetStale(today2, reviewWeekday, targets) {
+    const row = activeRow(targets, today2);
+    return !!row && daysBetween(weekStartFor(today2, reviewWeekday), row.week_start) >= 21;
+  }
+  function daysAtZero(today2, s, unit, logs, targets) {
+    if (activeTarget(targets, today2, s, unit) !== 0) return 0;
+    const key = s === "cigarettes" ? "cigarettes_target" : "weed_target";
+    const since = targets.filter((t) => t[key] === 0 && (s === "cigarettes" || t.weed_unit === unit)).map((t) => t.week_start).sort()[0];
+    if (!since) return 0;
+    const u = s === "weed" ? unit : void 0;
+    return logs.filter((l) => l.log_date >= since && l.log_date <= today2 && valueOf(l, s, u) === 0).length;
+  }
+  var isInReviewedWeek = (date, targets) => targets.some((t) => {
+    const age = daysBetween(t.week_start, date);
+    return age >= 1 && age <= 7;
+  });
+
+  // src/data.ts
+  var freshData = () => ({
+    settings: {
+      track_cigarettes: true,
+      track_weed: true,
+      weed_unit: "joints",
+      step_cigarettes: 1,
+      step_weed: 1,
+      step_weed_percent: 10,
+      step_weed_mode: "absolute",
+      review_weekday: 1,
+      daily_reminder_time: null,
+      eod_checkin_time: null,
+      onboarded: false,
+      created_at: (/* @__PURE__ */ new Date()).toISOString()
+    },
+    logs: [],
+    targets: [],
+    reviewStates: []
+  });
+  var replace = (list, item, key) => [...list.filter((x) => key(x) !== key(item)), item].sort((a, b) => key(a).localeCompare(key(b)));
+  var deleteLog = (d, date) => ({ ...d, logs: d.logs.filter((l) => l.log_date !== date) });
+  function upsertLog(d, input) {
+    const cigarettes = input.cigarettes === null ? null : clampValue("cigarettes", input.weed_unit, input.cigarettes);
+    const weed = input.weed === null ? null : clampValue("weed", input.weed_unit, input.weed);
+    const note = input.note?.trim().slice(0, NOTE_MAX) || null;
+    if (cigarettes === null && weed === null && note === null) return deleteLog(d, input.log_date);
+    const log = {
+      log_date: input.log_date,
+      cigarettes,
+      weed,
+      weed_unit: weed === null ? null : input.weed_unit,
+      note,
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    return { ...d, logs: replace(d.logs, log, (x) => x.log_date) };
+  }
+  function quickLog(d, date, s, delta) {
+    const unit = d.settings.weed_unit;
+    const log = d.logs.find((l) => l.log_date === date);
+    const current = log ? log[s] : null;
+    if (delta === "zero" ? current !== null : current === null && delta < 0) return d;
+    if (s === "weed" && current !== null && log.weed_unit !== unit) return null;
+    const next = delta === "zero" ? 0 : clampValue(s, unit, (current ?? 0) + delta);
+    return upsertLog(d, {
+      log_date: date,
+      cigarettes: s === "cigarettes" ? next : log?.cigarettes ?? null,
+      weed: s === "weed" ? next : log?.weed ?? null,
+      weed_unit: s === "weed" ? unit : log?.weed_unit ?? unit,
+      note: log?.note ?? null
+    });
+  }
+  var writeTarget = (d, t) => ({ ...d, targets: replace(d.targets, t, (x) => x.week_start) });
+  var setReviewState = (d, s) => ({ ...d, reviewStates: replace(d.reviewStates, s, (x) => x.week_start) });
+  function parseData(text) {
+    const raw = JSON.parse(text);
+    const bad = () => {
+      throw new Error("This is not a valid Taper backup.");
+    };
+    const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    const logs = raw?.daily_logs, targets = raw?.weekly_targets, states = raw?.review_states ?? [];
+    if (!obj(raw) || !obj(raw.settings) || !Array.isArray(logs) || !Array.isArray(targets) || !Array.isArray(states)) bad();
+    const date = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const num = (v) => v === null || typeof v === "number" && Number.isFinite(v) && v >= 0;
+    const str = (v) => v === null || typeof v === "string";
+    const unit = (v) => v === null || ["joints", "grams", "sessions", "hits"].includes(v);
+    const s = { ...freshData().settings, ...raw.settings };
+    const flags = [s.track_cigarettes, s.track_weed, s.onboarded].every((v) => typeof v === "boolean");
+    const steps = [s.step_cigarettes, s.step_weed, s.step_weed_percent].every((v) => typeof v === "number" && v > 0);
+    if (!flags || !steps || s.weed_unit === null || !unit(s.weed_unit) || !["absolute", "percent"].includes(s.step_weed_mode) || ![0, 1, 2, 3, 4, 5, 6].includes(s.review_weekday)) bad();
+    if (!logs.every((l) => obj(l) && date(l.log_date) && num(l.cigarettes) && num(l.weed) && unit(l.weed_unit) && str(l.note))) bad();
+    if (!targets.every((t) => obj(t) && date(t.week_start) && num(t.cigarettes_target) && num(t.weed_target) && unit(t.weed_unit) && ["suggested_accepted", "adjusted", "kept_same", "manual"].includes(t.source))) bad();
+    if (!states.every((r) => obj(r) && date(r.week_start) && ["dismissed", "skipped", "snoozed"].includes(r.status) && (r.until === null || date(r.until)))) bad();
+    const byKey = (list, key) => list.reduce((out, x) => replace(out, x, key), []);
+    return {
+      settings: s,
+      logs: byKey(logs, (l) => l.log_date),
+      targets: byKey(targets, (t) => t.week_start),
+      reviewStates: states
+    };
+  }
+  var serialize = (d) => JSON.stringify(
+    { settings: d.settings, daily_logs: d.logs, weekly_targets: d.targets, review_states: d.reviewStates },
+    null,
+    2
+  );
+
+  // src/app.ts
+  var KEY = "taper.v1";
+  var UNITS = ["joints", "grams", "sessions", "hits"];
+  var root = document.getElementById("app");
+  var data = freshData();
+  var broken = null;
+  var today = todayString();
+  var tab = "today";
+  var sheet = null;
+  var choices = {};
+  var reopened = false;
+  var histSub = "cigarettes";
+  var range = 7;
+  var ob = { step: 0, cigs: true, weed: true, unit: "joints", day: 1 };
+  var toast = "";
+  var toastTimer = 0;
+  var esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  var btn = (label, act, arg = "", cls = "", extra = "") => `<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(arg)}" ${extra}>${esc(label)}</button>`;
+  var seg = (act, options, value) => `<div class="seg">${options.map(([v, l]) => btn(l, act, v, v === value ? "on" : "", `aria-pressed="${v === value}"`)).join("")}</div>`;
+  var card = (html) => `<section class="card">${html}</section>`;
+  var toggle = (label, act, on) => `<label class="row"><span>${esc(label)}</span><input type="checkbox" role="switch" data-change="${act}" ${on ? "checked" : ""}></label>`;
+  function say(message) {
+    toast = message;
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast = "";
+      paintToast();
+    }, 4e3);
+    paintToast();
+  }
+  function paintToast() {
+    const el = document.getElementById("toast");
+    el.textContent = toast;
+    el.hidden = !toast;
+  }
+  function read() {
+    try {
+      const text = localStorage.getItem(KEY);
+      data = text ? parseData(text) : freshData();
+      broken = null;
+    } catch (e) {
+      broken = String(e);
+    }
+  }
+  function commit(next) {
+    try {
+      localStorage.setItem(KEY, serialize(next));
+    } catch {
+      say("Could not save on this device. Check storage, and that Private Browsing is off.");
+      return false;
+    }
+    if (next.logs !== data.logs || next.settings.weed_unit !== data.settings.weed_unit) choices = {};
+    data = next;
+    return true;
+  }
+  var availability = () => reviewAvailability(today, data.settings, data.logs[0]?.log_date ?? null, data.targets, data.reviewStates);
+  function onboarding() {
+    const steps = ["welcome", "track", ...ob.weed ? ["unit"] : [], "day"];
+    const step = steps[ob.step];
+    let html = ob.step > 0 ? btn("Back", "obBack", "", "start") : "";
+    if (step === "welcome") {
+      html += `<h1>Log it. Average it. Lower it by one.</h1><p>Log what you smoke. Each week we'll suggest a slightly lower daily target. You decide whether to take it.</p>`;
+      if (!navigator.standalone && /iPhone|iPad/.test(navigator.userAgent)) {
+        html += card("<p><b>Add to your Home Screen first:</b> in Safari, tap Share, then “Add to Home Screen”, and open Taper from the new icon before you set it up. The Safari tab and the Home Screen app may not share saved data.</p>");
+      }
+      html += card('<p>Moving from another copy of Taper?</p><label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>');
+    }
+    if (step === "track") html += `<h1>What to track</h1>${card(toggle("Cigarettes", "obCigs", ob.cigs) + toggle("Weed", "obWeed", ob.weed))}${!ob.cigs && !ob.weed ? '<p class="muted">Choose at least one.</p>' : ""}`;
+    if (step === "unit") html += `<h1>Weed unit</h1>${seg("obUnit", UNITS.map((u) => [u, u[0].toUpperCase() + u.slice(1)]), ob.unit)}<p class="muted">Pick whatever you naturally count in. You can change this later.</p>`;
+    if (step === "day") html += `<h1>Review day</h1>${seg("obDay", WEEKDAYS.map((d, i) => [i, d.slice(0, 3)]), ob.day)}<p class="muted">This is the day you'll get your weekly review and next target.</p>`;
+    const last = ob.step === steps.length - 1;
+    return html + btn(last ? "Start" : "Continue", last ? "obFinish" : "obNext", "", "primary tall", !ob.cigs && !ob.weed && step === "track" ? "disabled" : "");
+  }
+  function todayView() {
+    const s = data.settings, tracked = trackedSubstances(s), unit = s.weed_unit;
+    const log = data.logs.find((l) => l.log_date === today);
+    const a = availability();
+    let html = `<h1>${esc(formatDate(today, "EEEE d MMMM"))}</h1>`;
+    if (a.status !== "none" && isTargetStale(today, s.review_weekday, data.targets)) html += btn("Your target is 3 weeks old — want to review it?", "tab", "review", "banner");
+    else if (a.status === "open") html += btn("Your weekly review is ready.", "tab", "review", "banner");
+    if (!tracked.length) html += btn("Enable at least one substance in Settings.", "tab", "settings", "banner");
+    for (const sub of tracked) {
+      const value = log?.[sub] ?? null;
+      const logUnit = sub === "weed" && value !== null ? log.weed_unit : unit;
+      const target = activeTarget(data.targets, today, sub, unit);
+      const state = dayState(value, logUnit === unit ? target : null);
+      const step = precisionFor(sub, unit), name = substanceName(sub);
+      const status = state === "on_target" ? " · On target" : state === "above_target" ? " · Above target" : value === null ? " · Not logged" : "";
+      html += `<section class="card substance ${state}" data-sub="${sub}">
+      <p class="muted">${name}${sub === "weed" ? ` · ${logUnit}` : ""}</p>
+      ${target === 0 ? `<p><b>Days at zero: ${daysAtZero(today, sub, unit, data.logs, data.targets)}</b></p>` : ""}
+      <button type="button" class="big" data-act="edit" data-arg="${today}" aria-label="${name} today: ${value === null ? "not logged" : value}. Edit value and note">${value === 0 ? "0 · logged" : formatValue(value)}</button>
+      <p class="muted">${targetLabel(target)}${status}</p>
+      <div class="actions">${btn(`−${step}`, "delta", `${sub}:${-step}`, "tall", `aria-label="Subtract ${step} ${name}" ${value ? "" : "disabled"}`)}
+      ${value === null ? btn("0 today", "delta", `${sub}:zero`, "tall", `aria-label="Log 0 ${name} today"`) : ""}
+      ${btn(`+${step}`, "delta", `${sub}:${step}`, "primary tall grow", `aria-label="Add ${step} ${name}"`)}</div></section>`;
+    }
+    const start = weekStartFor(today, s.review_weekday);
+    html += `<div class="strip">${dateRange(start, shiftDate(start, 6)).map((date) => {
+      const l = data.logs.find((x) => x.log_date === date);
+      const states = tracked.map((sub) => dayState(l?.[sub] ?? null, sub === "cigarettes" || l?.weed_unit === unit ? activeTarget(data.targets, date, sub, unit) : null)).filter((x) => x === "on_target" || x === "above_target");
+      const logged = tracked.some((sub) => (l?.[sub] ?? null) !== null);
+      const ok = states.length > 0 && states.every((x) => x === "on_target");
+      return `<button type="button" data-act="edit" data-arg="${date}" ${date > today ? "disabled" : ""} aria-label="${esc(formatDate(date))}: ${date > today ? "upcoming" : !logged ? "not logged" : ok ? "logged, on target" : "logged"}"><small>${formatDate(date, "EEEEE")}</small><span class="dot ${logged ? "filled" : ""}">${ok ? "✓" : ""}</span></button>`;
+    }).join("")}</div>`;
+    return html + `<p class="muted">Days logged: ${data.logs.filter((l) => l.cigarettes !== null || l.weed !== null).length}</p><p class="muted small">Tap a number to enter an exact value or a note.</p>`;
+  }
+  function openSheet(date) {
+    if (!canEditDate(date, today)) return;
+    const l = data.logs.find((x) => x.log_date === date);
+    sheet = { date, cigs: l?.cigarettes?.toString() ?? "", weed: l?.weed?.toString() ?? "", note: l?.note ?? "" };
+  }
+  var sheetUnit = () => {
+    const l = data.logs.find((x) => x.log_date === sheet.date);
+    return l && l.weed !== null && l.weed_unit ? l.weed_unit : data.settings.weed_unit;
+  };
+  function sheetView() {
+    const f = sheet, tracked = trackedSubstances(data.settings), unit = sheetUnit();
+    const exists = data.logs.some((l) => l.log_date === f.date);
+    let html = `<div class="nav">${btn("‹", "day", -1, "", `aria-label="Previous day" ${canEditDate(shiftDate(f.date, -1), today) ? "" : "disabled"}`)}<h2>${f.date === today ? "Today" : esc(formatDate(f.date))}</h2>${btn("›", "day", 1, "", `aria-label="Next day" ${f.date >= today ? "disabled" : ""}`)}</div><p class="muted">Changing the day discards unsaved edits. Leave a field blank for “not logged”.</p>`;
+    if (tracked.includes("cigarettes")) html += card(`<label for="f-cigs"><b>Cigarettes</b></label><div class="actions">${btn("−", "bump", -1, "", 'aria-label="Decrease cigarettes"')}<input id="f-cigs" class="grow" inputmode="numeric" placeholder="—" data-input="cigs" value="${esc(f.cigs)}">${btn("+", "bump", 1, "", 'aria-label="Increase cigarettes"')}</div>`);
+    if (tracked.includes("weed")) html += card(`<label for="f-weed"><b>Weed (${unit})</b></label>${unit !== data.settings.weed_unit ? `<p class="muted">Logged in ${unit}.</p>` : ""}<input id="f-weed" inputmode="${unit === "grams" ? "decimal" : "numeric"}" placeholder="—" data-input="weed" value="${esc(f.weed)}">`);
+    return html + `<textarea aria-label="Note" placeholder="Note (optional)" maxlength="${NOTE_MAX}" data-input="note">${esc(f.note)}</textarea>${btn("Save", "save", "", "primary tall")}${exists ? btn("Delete this day", "remove") : ""}${btn("Cancel", "cancel")}`;
+  }
+  function chart(h) {
+    const W = 320, H = 160, n = h.days.length, w = W / n;
+    const max = Math.max(1, ...h.days.flatMap((d) => [d.value ?? 0, h.mixedUnits ? 0 : d.target ?? 0])) * 1.1;
+    const y = (v) => H - v / max * H;
+    let bars = "", line = "", open = false;
+    h.days.forEach((d, i) => {
+      const x = i * w + w * 0.15, bw = w * 0.7;
+      if (d.value === null) bars += `<rect class="missing" x="${x}" y="1" width="${bw}" height="${H - 1}" fill="url(#hatch)"/>`;
+      else {
+        const bh = Math.max(3, H - y(d.value));
+        bars += `<rect class="bar ${d.value === 0 ? "zero" : d.state}" x="${x}" y="${H - bh}" width="${bw}" height="${bh}"/>`;
+      }
+      if (!h.mixedUnits && d.target !== null) {
+        const ly = Math.min(H - 1, y(d.target));
+        line += `${open ? "L" : "M"}${i * w} ${ly}L${(i + 1) * w} ${ly}`;
+        open = true;
+      } else open = false;
+    });
+    return `<p class="muted small">Top of chart: ${Math.round(max * 10) / 10}</p><svg viewBox="0 0 ${W} ${H + 1}" role="img" aria-label="Bar chart of daily values. The list below has the same data as text."><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatchline"/></pattern></defs>${bars}<line class="axis" x1="0" x2="${W}" y1="${H}" y2="${H}"/><path class="target" d="${line}"/></svg>
+    <div class="axislabels">${n <= 7 ? h.days.map((d) => `<span>${formatDate(d.date, "EEEEE")}${h.mixedUnits && d.unit ? `<br><small>${d.unit}</small>` : ""}</span>`).join("") : `<span>${formatDate(h.days[0].date, "d MMM")}</span><span>${formatDate(h.days[n - 1].date, "d MMM")}</span>`}</div><p class="muted small">Line: target · Hatched: not logged · Dark baseline tick: 0</p>`;
+  }
+  function historyView() {
+    const tracked = trackedSubstances(data.settings);
+    if (!tracked.length) return "<p>Enable at least one substance in Settings.</p>";
+    const sub = tracked.includes(histSub) ? histSub : tracked[0];
+    const h = buildHistory(data.logs, data.targets, sub, today, range, data.settings.weed_unit);
+    return `<h1>History</h1>${seg("histSub", tracked.map((t) => [t, substanceName(t)]), sub)}${seg("range", [[7, "7 days"], [30, "30 days"]], range)}
+    ${card(`${sub === "weed" ? `<p class="muted">${h.mixedUnits ? "mixed units" : h.unit}</p>` : ""}${chart(h)}${h.mixedUnits ? '<p class="muted">The target line is hidden while units are mixed.</p>' : ""}<p><b>${h.mixedUnits ? "No average (mixed units)" : h.average === null ? "Avg —" : `Avg ${h.average.toFixed(1)}/day`} · Logged ${h.loggedDays}/${range}</b></p>`)}
+    <div>${[...h.days].reverse().map((d) => {
+      const chip = d.state === "on_target" ? "On target" : d.state === "above_target" ? "Above target" : d.state === "not_logged" ? "Not logged" : "";
+      return `<button type="button" class="day" data-act="edit" data-arg="${d.date}" ${canEditDate(d.date, today) ? "" : "disabled"}><span class="grow">${esc(formatDate(d.date))}</span><b>${formatValue(d.value)}${d.unit ? ` ${d.unit}` : ""}</b><span class="muted">${d.target === null ? "no target" : `/ ${formatValue(d.target)}`}</span>${chip ? `<span class="chip ${d.state}">${chip}</span>` : ""}</button>`;
+    }).join("")}</div>`;
+  }
+  function reviewBlock(x) {
+    const sub = x.substance, unit = data.settings.weed_unit, c = choices[sub];
+    let html = `<h2>${substanceName(sub)}</h2><p>Last week: ${formatValue(x.total)} total · ${x.average === null ? "no average" : `avg ${x.average.toFixed(1)}${sub === "weed" ? ` ${unit}` : ""}/day`} · logged ${x.loggedDays}/7</p>`;
+    if (x.otherUnitDays) html += `<p class="muted">${x.otherUnitDays} day(s) logged in another unit are not counted.</p>`;
+    if (x.previousTarget === 0) html += "<p>Target is 0 — keep logging to confirm.</p>";
+    if (!x.enough) return card(`${html}<p>${gateMessage(x.loggedDays)}</p>`);
+    html += `<p><b>Suggested next week: ${formatValue(x.suggestion)}/day</b></p>`;
+    if (x.average === 0) html += "<p>Already at zero — maintain it. Nice work.</p>";
+    else if (x.suggestion === 0) html += "<p>Quit Mode: a target of 0. Keep logging each day, including zeros.</p>";
+    html += `<div class="seg">${btn("Accept", "accept", sub, c?.action === "accept" ? "on" : "")}${btn("Adjust", "adjust", sub, c?.action === "adjust" ? "on" : "")}${x.previousTarget !== null ? btn(`Keep at ${formatValue(x.previousTarget)}`, "keep", sub, c?.action === "keep" ? "on" : "") : ""}</div>`;
+    if (c?.action === "adjust") html += `<input id="adj-${sub}" inputmode="${precisionFor(sub, unit) === 1 ? "numeric" : "decimal"}" aria-label="New daily target for ${substanceName(sub)}" placeholder="${x.suggestion}" data-input="adjust:${sub}"><p class="muted">Suggested was ${x.suggestion}. New target: <b id="new-${sub}">${formatValue(c.value)}</b>/day</p>`;
+    return card(html);
+  }
+  function reviewView() {
+    const s = data.settings;
+    if (!trackedSubstances(s).length) return "<p>Enable at least one substance in Settings.</p>";
+    const a = availability();
+    if (a.status === "none" || a.status === "closed" && !reopened) {
+      return `<h1>Weekly review</h1><p>Next review: ${WEEKDAYS[s.review_weekday]}.</p><p class="muted">${esc(formatDate(nextReviewDay(today, s.review_weekday)))}</p>${a.status === "closed" ? btn("Review this week now", "reopen") : ""}`;
+    }
+    const review = buildReview(data.logs, data.targets, s, a.weekStart), need = actionable(review), win = reviewWindow(a.weekStart);
+    return `<h1>Weekly review</h1><p class="muted">${esc(formatDate(win.start))} – ${esc(formatDate(win.end))}</p>${review.map(reviewBlock).join("")}${need.length ? btn("Save", "submit", a.weekStart, "primary tall", need.some((n) => !choices[n]) ? "disabled" : "") + btn("Dismiss", "close", "dismissed") + btn("Pause reductions", "pause", a.weekStart) : btn("Remind me later", "close", "snoozed") + btn("Skip this week", "close", "skipped")}`;
+  }
+  function settingsView() {
+    const s = data.settings, absolute = s.step_weed_mode === "absolute";
+    const stepper = (key, shown) => `<div class="actions">${btn("−", "step", `${key}:-1`, "", `aria-label="Decrease ${key}"`)}<b class="grow center">${shown}</b>${btn("+", "step", `${key}:1`, "", `aria-label="Increase ${key}"`)}</div>`;
+    return `<h1>Settings</h1><h2>Tracking</h2>${card(toggle("Cigarettes", "trackCigs", s.track_cigarettes) + toggle("Weed", "trackWeed", s.track_weed))}
+    <h2>Units &amp; steps</h2>${card(`<p>Weed unit</p>${seg("unit", UNITS.map((u) => [u, u[0].toUpperCase() + u.slice(1)]), s.weed_unit)}<p>Cigarette step (per day)</p>${stepper("cigarettes", String(s.step_cigarettes))}<p>Weed step</p>${seg("mode", [["absolute", "Absolute"], ["percent", "Percent"]], s.step_weed_mode)}${stepper("weed", absolute ? String(s.step_weed) : `${s.step_weed_percent}%`)}`)}
+    <h2>Schedule</h2>${card(`<p>Weekly review day</p>${seg("weekday", WEEKDAYS.map((d, i) => [i, d.slice(0, 3)]), s.review_weekday)}<p class="muted">This web version does not send notifications. For a nudge, set a repeating reminder in your iPhone's Reminders app.</p>`)}
+    <h2>Data</h2>${card(`<p class="muted">Your only copy is on this device. Export a backup now and then.</p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}
+    <h2>About</h2>${card(`<p>Version 1.0.0 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`)}`;
+  }
+  function render() {
+    if (broken) {
+      root.innerHTML = `<main><h1>Saved data could not be read</h1><p>${esc(broken)}</p><p>Nothing has been changed. Export the raw data before erasing it.</p>${btn("Export raw data", "export", "raw")}${btn("Erase and start again", "wipe")}</main>`;
+      return;
+    }
+    const pending = data.settings.onboarded && availability().status === "open";
+    const view = !data.settings.onboarded ? onboarding() : sheet ? sheetView() : tab === "today" ? todayView() : tab === "history" ? historyView() : tab === "review" ? reviewView() : settingsView();
+    const tabs = data.settings.onboarded && !sheet ? `<nav>${[["today", "●", "Today"], ["history", "▮", "History"], ["review", "✓", "Review"], ["settings", "⚙", "Settings"]].map(([id, icon, label]) => `<button type="button" data-act="tab" data-arg="${id}" ${tab === id ? 'aria-current="page"' : ""}><span>${icon}${id === "review" && pending ? "<i>1</i>" : ""}</span>${label}</button>`).join("")}</nav>` : "";
+    root.innerHTML = `<main>${view}</main>${tabs}`;
+  }
+  async function share(name, text, type) {
+    const file = new File([text], name, { type });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+  }
+  var actions = {
+    tab: (a) => {
+      tab = a;
+      reopened = false;
+      window.scrollTo(0, 0);
+    },
+    obBack: () => {
+      ob.step--;
+    },
+    obNext: () => {
+      ob.step++;
+    },
+    obUnit: (a) => {
+      ob.unit = a;
+    },
+    obDay: (a) => {
+      ob.day = Number(a);
+    },
+    obFinish: () => {
+      commit({ ...data, settings: { ...data.settings, track_cigarettes: ob.cigs, track_weed: ob.weed, weed_unit: ob.unit, step_weed_mode: ob.unit === "grams" ? "percent" : "absolute", review_weekday: ob.day, onboarded: true } });
+      void navigator.storage?.persist?.();
+    },
+    delta: (a) => {
+      const [sub, d] = a.split(":");
+      today = todayString();
+      const next = quickLog(data, today, sub, d === "zero" ? "zero" : Number(d));
+      if (next) commit(next);
+      else {
+        openSheet(today);
+        say("Today's weed entry uses a different unit. Edit it here.");
+      }
+    },
+    edit: (a) => {
+      openSheet(a);
+      window.scrollTo(0, 0);
+    },
+    day: (a) => openSheet(shiftDate(sheet.date, Number(a))),
+    bump: (a) => {
+      sheet.cigs = String(Math.min(200, Math.max(0, (parseValue("cigarettes", "joints", sheet.cigs) ?? 0) + Number(a))));
+    },
+    cancel: () => {
+      sheet = null;
+    },
+    save: () => {
+      const f = sheet, unit = sheetUnit();
+      const next = upsertLog(data, { log_date: f.date, cigarettes: parseValue("cigarettes", unit, f.cigs), weed: parseValue("weed", unit, f.weed), weed_unit: unit, note: f.note });
+      if (commit(next)) {
+        sheet = null;
+        if (isInReviewedWeek(f.date, data.targets)) say("Past targets don't change.");
+      }
+    },
+    remove: () => {
+      const date = sheet.date;
+      if (confirm("Delete this day?") && commit(deleteLog(data, date))) {
+        sheet = null;
+        if (isInReviewedWeek(date, data.targets)) say("Past targets don't change.");
+      }
+    },
+    histSub: (a) => {
+      histSub = a;
+    },
+    range: (a) => {
+      range = Number(a);
+    },
+    accept: (a) => {
+      choices[a] = { action: "accept" };
+    },
+    keep: (a) => {
+      choices[a] = { action: "keep" };
+    },
+    adjust: (a) => {
+      const x = buildReview(data.logs, data.targets, data.settings, availability().weekStart).find((r) => r.substance === a);
+      choices[x.substance] = { action: "adjust", value: x.suggestion };
+    },
+    reopen: () => {
+      reopened = true;
+    },
+    submit: (weekStart) => decide(weekStart, false),
+    pause: (weekStart) => decide(weekStart, true),
+    close: (status) => {
+      const ok = commit(setReviewState(data, { week_start: availability().weekStart, status, until: status === "snoozed" ? shiftDate(today, 1) : null }));
+      if (ok) {
+        choices = {};
+        reopened = false;
+        tab = "today";
+      }
+    },
+    unit: (a) => {
+      if (a !== data.settings.weed_unit && confirm("Past logs keep their original unit. Change weed unit?")) set({ weed_unit: a, step_weed_mode: a === "grams" ? "percent" : "absolute" });
+    },
+    mode: (a) => set({ step_weed_mode: a }),
+    weekday: (a) => set({ review_weekday: Number(a) }),
+    step: (a) => {
+      const [key, dir] = a.split(":");
+      const s = data.settings, d = Number(dir);
+      const move = (v, inc2, min, max) => Math.round(Math.min(max, Math.max(min, v + d * inc2)) * 10) / 10;
+      const inc = s.weed_unit === "grams" ? 0.1 : 1;
+      if (key === "cigarettes") set({ step_cigarettes: move(s.step_cigarettes, 0.5, 0.5, 5) });
+      else if (s.step_weed_mode === "absolute") set({ step_weed: move(s.step_weed, inc, inc, 10) });
+      else set({ step_weed_percent: move(s.step_weed_percent, 5, 5, 50) });
+    },
+    export: (kind) => {
+      if (kind === "raw") void share("taper-raw.txt", localStorage.getItem(KEY) ?? "", "text/plain");
+      else void share(`taper-export-${today}.${kind}`, kind === "json" ? serialize(data) : toCsv(data.logs), kind === "json" ? "application/json" : "text/csv");
+    },
+    wipe: () => {
+      if (prompt("This removes every log, target and setting. Type DELETE to confirm.") !== "DELETE") return;
+      localStorage.removeItem(KEY);
+      data = freshData();
+      broken = null;
+      sheet = null;
+      choices = {};
+      tab = "today";
+      ob = { step: 0, cigs: true, weed: true, unit: "joints", day: 1 };
+    }
+  };
+  var set = (patch) => commit({ ...data, settings: { ...data.settings, ...patch } });
+  function decide(weekStart, pause) {
+    today = todayString();
+    const a = availability();
+    if (a.weekStart !== weekStart || a.status === "none") return say("This review is no longer open.");
+    const review = buildReview(data.logs, data.targets, data.settings, weekStart);
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const row = pause ? buildPauseRow(review, data.settings, weekStart, now) : buildTargetRow(review, choices, data.settings, weekStart, now);
+    if (!commit(row ? writeTarget(data, row) : setReviewState(data, { week_start: weekStart, status: "skipped", until: null }))) return;
+    choices = {};
+    reopened = false;
+    tab = "today";
+    say(!pause ? "Target saved for this week." : row ? "Reductions paused. Your current target stays active." : "Reductions paused. No target is set.");
+  }
+  var changes = {
+    obCigs: (el) => {
+      ob.cigs = el.checked;
+    },
+    obWeed: (el) => {
+      ob.weed = el.checked;
+    },
+    trackCigs: (el) => {
+      if (confirm(el.checked ? "Turn on tracking?" : "Turn off tracking? Your history is kept.")) set({ track_cigarettes: el.checked });
+    },
+    trackWeed: (el) => {
+      if (confirm(el.checked ? "Turn on tracking?" : "Turn off tracking? Your history is kept.")) set({ track_weed: el.checked });
+    },
+    restore: (el) => {
+      const file = el.files?.[0];
+      if (!file) return;
+      file.text().then((text) => {
+        const next = parseData(text);
+        if (confirm("Replace everything in this app with the backup?") && commit(next)) {
+          tab = "today";
+          say("Backup restored.");
+        }
+        render();
+      }).catch(() => say("This is not a valid Taper backup."));
+    }
+  };
+  root.addEventListener("click", (e) => {
+    const el = e.target.closest("button[data-act]");
+    if (!el || el.disabled) return;
+    actions[el.dataset.act](el.dataset.arg ?? "");
+    render();
+  });
+  root.addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.dataset.change) {
+      changes[el.dataset.change](el);
+      render();
+    }
+  });
+  root.addEventListener("input", (e) => {
+    const el = e.target, key = el.dataset.input;
+    if (!key) return;
+    if (key.startsWith("adjust:")) {
+      const sub = key.slice(7);
+      const value = parseValue(sub, data.settings.weed_unit, el.value) ?? Number(el.placeholder);
+      choices[sub] = { action: "adjust", value };
+      document.getElementById(`new-${sub}`).textContent = formatValue(value);
+    } else if (sheet) sheet[key] = el.value;
+  });
+  function tick() {
+    if (todayString() === today) return;
+    today = todayString();
+    choices = {};
+    reopened = false;
+    if (!sheet) render();
+  }
+  setInterval(tick, 15e3);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) tick();
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === KEY || e.key === null) {
+      read();
+      choices = {};
+      render();
+    }
+  });
+  read();
+  render();
+  if ("serviceWorker" in navigator && isSecureContext && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(console.warn);
+})();
+</script>
+</body>
+</html>
