@@ -129,6 +129,7 @@ textarea{resize:vertical;min-height:84px}
 /* Weekly report */
 .reportimg{width:100%;aspect-ratio:4/5;border-radius:20px;border:1.5px solid var(--ember);background:var(--control);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 .navspace{width:48px}.report-link{border-color:var(--ember)}
+input.datepick{width:170px!important;flex:none;text-align:center}
 </style>
 </head>
 <body>
@@ -479,12 +480,12 @@ textarea{resize:vertical;min-height:84px}
   function calendarEvents(o) {
     const events = [];
     const all = [0, 1, 2, 3, 4, 5, 6];
-    if (o.logTime) events.push({ uid: "log", title: "Taper: quick log for today", time: o.logTime, days: o.review ? all.filter((d) => d !== o.reviewWeekday) : all, weekly: false });
-    if (o.nudgeTime) for (const d of all) events.push({ uid: `nudge-${d}`, title: NUDGES[d], time: o.nudgeTime, days: [d], weekly: true });
+    if (o.logTime) events.push({ uid: "log", title: "Taper: if you haven't logged today, now's a good time", time: o.logTime, days: all, weekly: false });
+    if (o.nudgeTime) for (const d of all.filter((x) => !(o.review && o.logTime && x === o.reviewWeekday))) events.push({ uid: `nudge-${d}`, title: NUDGES[d], time: o.nudgeTime, days: [d], weekly: true });
     if (o.review) events.push({ uid: "review", title: "Taper: your weekly review is ready", time: REVIEW_TIME, days: [o.reviewWeekday], weekly: true });
     return events;
   }
-  var text = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, ";").replace(/,/g, "\\,");
+  var text = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
   function buildIcs(o, stamp) {
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Taper//Reminders//EN", "CALSCALE:GREGORIAN"];
     for (const e of calendarEvents(o)) {
@@ -596,6 +597,7 @@ textarea{resize:vertical;min-height:84px}
 
   // src/lib/encourage.ts
   var MIN_WEEK_SO_FAR = 3;
+  var EVENING_TIME = "20:00";
   var MESSAGES = {
     good: ["The choices you are making are showing up in your numbers.", "Keep going at your own pace.", "Notice what has been helping, and use it again."],
     mixed: ["Build on the part that is moving the way you want.", "Progress does not have to happen everywhere at once."],
@@ -709,7 +711,7 @@ textarea{resize:vertical;min-height:84px}
     if (!has(yesterday) && logs.some((l) => l.log_date < yesterday)) {
       out.push({ id: "yesterday", date: yesterday, action: "Log yesterday", text: "Yesterday isn't logged. Did you smoke 0, or did you forget to log?" });
     }
-    if (!has(today2) && nowTime >= (settings.daily_reminder_time ?? "18:00")) {
+    if (!has(today2) && nowTime >= (settings.daily_reminder_time ?? EVENING_TIME)) {
       out.push({ id: "today", date: today2, action: "Log now", text: "Quick log — how many today?" });
     }
     return out;
@@ -1160,6 +1162,7 @@ textarea{resize:vertical;min-height:84px}
       ${value === null ? btn("0 today", "delta", `${sub}:zero`, "tall zero-btn", `aria-label="Log 0 ${name} today"`) : ""}
       ${btn(`+${step}`, "delta", `${sub}:${step}`, "add tall grow", `aria-label="Add ${step} ${name}"`)}</div></section>`;
     }
+    if (tracked.length) html += btn("Forgot a day? Log a past day", "pastDay", "", "pastday");
     if (tracked.length) html += btn("Need a moment? Pause with me", "pauseStart", "", "moment");
     html += moneyCard(data.logs, s, today);
     if (tracked.length) html += `<section class="card report-link"><h2>Weekly report</h2><p class="muted">A picture of your week that you can preview, save or share.</p>${btn("Preview my report", "reportOpen", "", "primary")}</section>`;
@@ -1238,7 +1241,7 @@ textarea{resize:vertical;min-height:84px}
   function sheetView() {
     const f2 = sheet, tracked = trackedSubstances(data.settings), unit = sheetUnit();
     const exists = data.logs.some((l) => l.log_date === f2.date);
-    let html = `<div class="nav">${iconBtn("left", "Previous day", "day", -1, !canEditDate(shiftDate(f2.date, -1), today))}<h2>${f2.date === today ? "Today" : esc(formatDate(f2.date))}</h2>${iconBtn("right", "Next day", "day", 1, f2.date >= today)}</div><p class="muted">Changing the day discards unsaved edits. Leave a field blank for “not logged”.</p>`;
+    let html = `<div class="nav">${iconBtn("left", "Previous day", "day", -1, !canEditDate(shiftDate(f2.date, -1), today))}<h2>${f2.date === today ? "Today" : esc(formatDate(f2.date))}</h2>${iconBtn("right", "Next day", "day", 1, f2.date >= today)}</div>${f2.date < today ? `<label class="row field"><span>Choose a day</span><input type="date" class="datepick" data-change="pickDay" value="${f2.date}" min="${shiftDate(today, -30)}" max="${today}"></label><p class="muted small">You can fill in any of the last 30 days.</p>` : ""}<p class="muted">Changing the day discards unsaved edits. Leave a field blank for “not logged”.</p>`;
     if (tracked.includes("cigarettes")) html += card(`<label for="f-cigs"><b>Cigarettes</b></label><div class="actions">${btn("−", "bump", -1, "", 'aria-label="Decrease cigarettes"')}<input id="f-cigs" class="grow" inputmode="numeric" placeholder="—" data-input="cigs" value="${esc(f2.cigs)}">${btn("+", "bump", 1, "", 'aria-label="Increase cigarettes"')}</div>`);
     if (tracked.includes("weed")) html += card(`<label for="f-weed"><b>Weed (${unit})</b></label>${unit !== data.settings.weed_unit ? `<p class="muted">Logged in ${unit}.</p>` : ""}<input id="f-weed" inputmode="${unit === "grams" ? "decimal" : "numeric"}" placeholder="—" data-input="weed" value="${esc(f2.weed)}">`);
     return html + `<textarea aria-label="Note" placeholder="Note (optional)" maxlength="${NOTE_MAX}" data-input="note">${esc(f2.note)}</textarea>${btn("Save", "save", "", "primary tall")}${exists ? btn("Delete this day", "remove") : ""}${btn("Cancel", "cancel")}`;
@@ -1323,16 +1326,17 @@ textarea{resize:vertical;min-height:84px}
     <h2>Units &amp; steps</h2>${card(`<p>Weed unit</p>${seg("unit", UNITS.map((u) => [u, cap(u)]), s.weed_unit, "two")}<p>Cigarette step (per day)</p>${stepper("cigarettes", String(s.step_cigarettes))}<p>Weed step</p>${seg("mode", [["absolute", "Absolute"], ["percent", "Percent"]], s.step_weed_mode)}${stepper("weed", absolute ? String(s.step_weed) : `${s.step_weed_percent}%`)}`)}
     <h2>Schedule</h2>${card(`<p>Weekly review day</p>${seg("weekday", WEEKDAYS.map((d, i) => [i, d.slice(0, 3)]), s.review_weekday, "four")}`)}
     ${moneySettings()}
-    <h2>Reminders in the app</h2>${card(`${toggle("Reminders and encouragement", "inApp", inApp())}<p class="muted small">Shows a log reminder from your log time (18:00 if not set), asks about a missed day and adds a short message as you near a target.</p>`)}
+    <h2>Reminders in the app</h2>${card(`${toggle("Reminders and encouragement", "inApp", inApp())}<p class="muted small">Shows a log reminder from your log time (20:00 if not set) only if today isn’t logged, asks about a missed day and adds a short message as you near a target.</p>`)}
     <h2>Alerts when Taper is closed</h2>${card(`<p class="muted">These use your iPhone calendar. Wording is discreet and does not mention smoking.</p>
+      <p><b>8pm log reminder</b></p>${btn("Add 8pm reminder to my calendar", "evening", "", "primary")}<p class="muted small">Rings every evening, even if you've already logged, because a calendar can't see your logs. The reminder inside Taper only appears if you haven't logged. Add it once. For other times or extra alerts, use the options below.</p>
       ${toggle("Daily log reminder", "logOn", !!s.daily_reminder_time)}${s.daily_reminder_time ? timeInput("Log reminder time", "logTime", s.daily_reminder_time) : ""}
       ${toggle("Daily motivation", "nudgeOn", !!s.nudge_time)}${s.nudge_time ? timeInput("Motivation time", "nudgeTime", s.nudge_time) : ""}
       ${toggle("Weekly review at 09:00", "calReview", calReview)}
-      ${btn("Create calendar alerts", "calendar", "open", "primary", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
+      ${btn("Create calendar alerts", "calendar", "open", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       ${btn("Share the calendar file", "calendar", "share", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       <p class="muted small">Open the file and add the events. If asked, use a new calendar called Taper so you can remove them together. Calendar notifications must be on. Alerts repeat even if you have already logged. To change them, delete the old Taper events first, then add new ones. At most 2 a day.</p>`)}
     <h2>Data</h2>${card(`<p class="muted">Your only copy is saved by this browser on this device. Back it up now and then.</p><p><b>Move to another browser or phone</b></p>${btn("Copy my data", "copyData", "", "primary")}${copyFallback ? `<p class="muted small">Copying was blocked. Press and hold in the box, choose Select All, then Copy.</p><textarea readonly aria-label="Your Taper data">${esc(copyFallback)}</textarea>` : ""}<p class="muted small">The copied text includes your logs, notes and prices, and anyone who gets it can read it. In the new browser, paste it below or on the welcome screen.</p>${pasteBox()}<p><b>Backup files</b></p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}
-    <h2>About</h2>${card(`<p>Version 1.3.0 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`)}`;
+    <h2>About</h2>${card(`<p>Version 1.3.1 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`)}`;
   }
   function render() {
     if (broken) {
@@ -1448,6 +1452,15 @@ textarea{resize:vertical;min-height:84px}
       if (how === "share") void share("taper-reminders.ics", ics, "text/calendar");
       else download(new File([ics], "taper-reminders.ics", { type: "text/calendar" }));
     },
+    evening: () => {
+      if (!set({ daily_reminder_time: EVENING_TIME })) return;
+      const ics = buildIcs({ today, reviewWeekday: data.settings.review_weekday, logTime: EVENING_TIME, nudgeTime: null, review: false }, (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""));
+      download(new File([ics], "taper-8pm-reminder.ics", { type: "text/calendar" }));
+    },
+    pastDay: () => {
+      openSheet(shiftDate(todayString(), -1));
+      window.scrollTo(0, 0);
+    },
     openTrend: (a) => {
       histSub = a;
       tab = "trends";
@@ -1507,7 +1520,7 @@ textarea{resize:vertical;min-height:84px}
       const next = upsertLog(data, { log_date: f2.date, cigarettes: parseValue("cigarettes", unit, f2.cigs), weed: parseValue("weed", unit, f2.weed), weed_unit: unit, note: f2.note });
       if (commit(next)) {
         sheet = null;
-        if (isInReviewedWeek(f2.date, data.targets)) say("Past targets don't change.");
+        if (f2.date < today) say(`Saved for ${formatDate(f2.date)}.${isInReviewedWeek(f2.date, data.targets) ? " Past targets don't change." : ""}`);
       }
     },
     remove: () => {
@@ -1605,6 +1618,10 @@ textarea{resize:vertical;min-height:84px}
     },
     nudgeTime: (el) => {
       if (el.value) set({ nudge_time: el.value.slice(0, 5) });
+    },
+    pickDay: (el) => {
+      if (el.value && canEditDate(el.value, today)) openSheet(el.value);
+      else say("Choose a day from the last 30 days.");
     },
     calReview: (el) => {
       calReview = el.checked;
