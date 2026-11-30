@@ -161,6 +161,18 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
 @media(prefers-reduced-transparency:reduce){.card,.group,button.tile,nav{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){button,.row input::after{transition:none}button:active{transform:none}}
 @media(max-width:359px){nav{gap:2px;padding:5px}nav button{width:44px;height:48px}nav button[aria-current]{padding:0 9px;gap:5px}nav button[aria-current] em{font-size:14px}.dial{grid-template-columns:52px minmax(0,1fr) 52px}button.round{width:52px;height:52px}}
+
+/* First-run walkthrough */
+.tour{display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 140px);min-height:calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.tourtop{display:flex;align-items:center;gap:12px;min-height:44px}button.skip{min-height:44px;font-size:14px;padding:8px 16px}
+#tour-title:focus{outline:none}.tour ul{padding-left:20px;display:flex;flex-direction:column;gap:9px}.tour li::marker{color:var(--ember)}
+.toursample{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:8px;min-height:176px;padding:44px 18px 20px;border-radius:28px;background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.tourbadge{position:absolute;top:14px;left:14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--embersoft);color:var(--ember)}
+.tourdial{display:flex;justify-content:center;align-items:center;gap:34px}.tourdial b{font:600 60px/1 var(--round)}.btnlike{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line)}.btnlike.add{background:var(--id);color:var(--onid);box-shadow:0 6px 24px var(--glow)}
+.tourpills{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}.tourpills>span:not(.chip){display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line)}.tourpills>span.first{background:var(--grad);color:var(--onember);font-weight:700;box-shadow:none}
+.tourbars{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:104px}.tourbars i{width:24px;border-radius:7px;background:var(--grad)}.tourbars i.gap{height:100%;background:none;border:1.5px dashed var(--muted);opacity:.5}
+.tournav{display:flex;gap:10px;margin-top:auto;padding-top:6px}.tournav button:not(.primary){min-width:96px}
+.toursample .figure,.toursample p{text-align:center}
 </style>
 </head>
 <body>
@@ -475,7 +487,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     const steps = [s.step_cigarettes, s.step_weed, s.step_weed_percent].every((v) => typeof v === "number" && v > 0);
     if (!flags || !steps || s.weed_unit === null || !unit(s.weed_unit) || !["absolute", "percent"].includes(s.step_weed_mode) || ![0, 1, 2, 3, 4, 5, 6].includes(s.review_weekday)) bad();
     const time = (v) => v === null || v === void 0 || typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
-    if (![s.daily_reminder_time, s.eod_checkin_time, s.nudge_time].every(time) || ![true, false, void 0].includes(s.in_app)) bad();
+    if (![s.daily_reminder_time, s.eod_checkin_time, s.nudge_time].every(time) || ![true, false, void 0].includes(s.in_app) || ![true, false, void 0].includes(s.tour_done)) bad();
     const amount = (v) => v === void 0 || num(v);
     if (![s.price_pack, s.usual_cigarettes, s.price_weed, s.usual_weed].every(amount) || !(s.pack_size === void 0 || Number.isInteger(s.pack_size) && s.pack_size > 0) || !(s.price_weed_unit === void 0 || unit(s.price_weed_unit))) bad();
     if (!logs.every((l) => obj(l) && date(l.log_date) && num(l.cigarettes) && num(l.weed) && unit(l.weed_unit) && str(l.note))) bad();
@@ -826,6 +838,117 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     return `<section class="card money"><h2>Money saved${only ? ` on ${substanceName(only).toLowerCase()}` : ""}</h2>${head}${all.map((x) => `<p class="muted small">${explain(x, settings)}</p>`).join("")}${missing ? `<button type="button" class="primary" data-act="openMoney">${missing}</button>` : ""}${ready.length ? '<p class="muted small">An estimate from the days you logged and your prices. Unlogged days and today are not counted.</p>' : ""}</section>`;
   }
 
+  // src/icons.ts
+  var PATHS = {
+    today: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+    trends: '<path d="M3 6.5l6 6 4-3.5 8 8"/><path d="M15.5 17H21v-5.5"/>',
+    history: '<path d="M5 20v-7M12 20V4M19 20v-11"/>',
+    review: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
+    settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+    left: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+    right: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+    check: '<path d="M5.5 12.5l4.2 4.2 8.8-9.2"/>',
+    down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    level: '<path d="M5 9.5h14M5 14.5h14"/>',
+    calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    share: '<path d="M12 15V4M8 7.5L12 3.5l4 4"/><path d="M7 11H6.500a2 2 0 00-2 2v5a2 2 0 002 2h11a2 2 0 002-2v-5a2 2 0 00-2-2H17"/>',
+    breathe: '<path d="M3 9h10.500a2.500 2.500 0 10-2.500-2.500M3 13h15.500a2.800 2.800 0 11-2.800 2.800M3 17h7"/>',
+    wallet: '<rect x="3.500" y="6" width="17" height="13" rx="3.500"/><path d="M15 12.500h5.500M7 6l8.500-2.500L17 6"/>',
+    bell: '<path d="M6.500 16V10.500a5.500 5.500 0 0111 0V16l1.500 2H5z"/><path d="M10 20.500h4"/>',
+    data: '<ellipse cx="12" cy="6" rx="7.500" ry="2.800"/><path d="M4.500 6v12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V6M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/>',
+    info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800v.100"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>'
+  };
+  var icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${PATHS[name]}</svg>`;
+
+  // src/tour.ts
+  var chip = (text2, cls = "") => `<span class="chip ${cls}">${text2}</span>`;
+  var figures = (list) => `<div class="stats">${list.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;
+  var bars = (heights) => `<div class="tourbars">${heights.map((h) => h ? `<i style="height:${h}%"></i>` : '<i class="gap"></i>').join("")}</div>`;
+  var pills = (names) => `<div class="tourpills">${names.map((n, i) => `<span class="${i ? "" : "first"}">${n}</span>`).join("")}</div>`;
+  var TOUR = [
+    {
+      icon: "today",
+      title: "Log with one tap",
+      text: "The Today screen is where you log.",
+      points: ["Use plus and minus to change today’s count.", "Tap the large number for an exact amount or a note.", "Tap “Log 0 today” for a zero. A blank day means not logged, not zero."],
+      sample: '<div class="tourdial cigarettes"><span class="btnlike">−</span><b>6</b><span class="btnlike add">+</span></div>'
+    },
+    {
+      icon: "check",
+      title: "See how you’re doing",
+      text: "Today also shows your progress as you build up logs.",
+      points: ["The top bar shows money saved, days logged and your review day.", "Progress messages compare your numbers without judging you.", "In the week strip, tap any past day to view or edit it."],
+      sample: figures([["£12", "Saved"], ["9", "Days logged"], ["Mon", "Next review"]])
+    },
+    {
+      icon: "calendar",
+      title: "Catch up on a forgotten day",
+      text: "Missed one? You can fill it in later.",
+      points: ["Tap “Past day” on Today.", "It opens on yesterday. Choose any of the last 30 days.", "Past targets don’t change when you edit a day."],
+      sample: `<div class="tourpills"><span class="first">Yesterday</span>${chip("Last 30 days")}</div>`
+    },
+    {
+      icon: "review",
+      title: "Your weekly review",
+      text: "Your first week is a baseline, with no target yet.",
+      points: ["A suggestion needs at least 4 logged days in the week.", "Accept or adjust it. Once you have a target, you can also keep it.", "You can pause reductions or dismiss the review. A target of 0 starts Quit Mode."],
+      sample: pills(["Accept", "Adjust", "Keep"])
+    },
+    {
+      icon: "trends",
+      title: "History and trends",
+      text: "Look back whenever you like.",
+      points: ["History shows your last 7 or 30 days. Missing days stay marked as missing.", "Trends has an overview, patterns and milestones.", "Milestone totals never reset."],
+      sample: bars([86, 72, 0, 70, 64, 58, 50])
+    },
+    {
+      icon: "wallet",
+      title: "Money saved",
+      text: "See an estimate of the money you’re saving.",
+      points: ["Add prices in Settings, under Money.", "It compares your logs with your own starting estimate or first logged week.", "Unlogged days and today aren’t counted. Spending more is shown too."],
+      sample: '<p class="figure money-figure">£12.40</p><p class="muted small center">Example only</p>'
+    },
+    {
+      icon: "share",
+      title: "Share your week",
+      text: "Make a weekly report picture and preview it first.",
+      points: ["Tap “Weekly report” on Today, then share or save it.", "Weed is left off unless you turn it on. Notes are never included.", "Once you post a picture, others can save and share it."],
+      sample: bars([70, 62, 66, 0, 52, 44, 40])
+    },
+    {
+      icon: "bell",
+      title: "Reminders and a pause",
+      text: "Get a prompt to log, or take a moment during a craving.",
+      points: ["Inside Taper, the log reminder starts at 8pm if today is unlogged, unless you change the time.", "For an alert when Taper is closed, add the 8pm calendar reminder in Settings. It rings even if you’ve logged.", "Tap “Pause” on Today for a 5-minute timer and tips."],
+      sample: `<div class="tourpills"><span class="first">${icon("bell")}8pm</span><span>${icon("breathe")}Pause</span></div>`
+    },
+    {
+      icon: "settings",
+      title: "Make it yours",
+      text: "Change these in Settings whenever you need to.",
+      points: ["Under Tracking, choose cigarettes, weed or both, plus your weed unit.", "Set how big each suggested reduction is, and pick your review day.", "Under Your data, you can also export backups or a spreadsheet file, restore, or delete everything."],
+      sample: pills(["Tracking", "Steps", "Review day"])
+    },
+    {
+      icon: "lock",
+      title: "Your data stays with you",
+      text: "No account is needed. Your logs are saved in this browser.",
+      points: ["Clearing website data can erase them, so back up now and then.", "In Settings, under Your data, “Copy my data” moves it to another browser.", "Anyone with the copied text can read it, so keep it private."],
+      sample: `<div class="tourpills"><span class="first">Copy my data</span></div>`
+    }
+  ];
+  function tourView(step) {
+    const x = TOUR[step], last = step === TOUR.length - 1;
+    const button = (label, act, cls) => `<button type="button" class="${cls}" data-act="${act}">${label}</button>`;
+    return `<div class="tour"><div class="tourtop"><div class="progress" role="img" aria-label="Tour step ${step + 1} of ${TOUR.length}">${TOUR.map((_, i) => `<i class="${i <= step ? "done" : ""}"></i>`).join("")}</div>${last ? "" : button("Skip tour", "tourEnd", "skip")}</div>
+    <div class="toursample" aria-hidden="true"><span class="tourbadge">${icon(x.icon)}</span>${x.sample}</div>
+    <h1 id="tour-title" tabindex="-1">${x.title}</h1><p class="muted">${x.text}</p>
+    <ul>${x.points.map((p2) => `<li>${p2}</li>`).join("")}</ul>
+    <div class="tournav">${step ? button("Back", "tourBack", "tall") : ""}${button(last ? "Start using Taper" : "Next", last ? "tourEnd" : "tourNext", "primary tall grow")}</div></div>`;
+  }
+
   // src/lib/report.ts
   function buildReport(logs, targets, settings, today2, which) {
     const thisStart = weekStartFor(today2, settings.review_weekday);
@@ -968,30 +1091,6 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     return canvas;
   }
 
-  // src/icons.ts
-  var PATHS = {
-    today: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
-    trends: '<path d="M3 6.5l6 6 4-3.5 8 8"/><path d="M15.5 17H21v-5.5"/>',
-    history: '<path d="M5 20v-7M12 20V4M19 20v-11"/>',
-    review: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
-    settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
-    left: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
-    right: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
-    check: '<path d="M5.5 12.5l4.2 4.2 8.8-9.2"/>',
-    down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
-    up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
-    level: '<path d="M5 9.5h14M5 14.5h14"/>',
-    calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-    share: '<path d="M12 15V4M8 7.5L12 3.5l4 4"/><path d="M7 11H6.500a2 2 0 00-2 2v5a2 2 0 002 2h11a2 2 0 002-2v-5a2 2 0 00-2-2H17"/>',
-    breathe: '<path d="M3 9h10.500a2.500 2.500 0 10-2.500-2.500M3 13h15.500a2.800 2.800 0 11-2.800 2.800M3 17h7"/>',
-    wallet: '<rect x="3.500" y="6" width="17" height="13" rx="3.500"/><path d="M15 12.500h5.500M7 6l8.500-2.500L17 6"/>',
-    bell: '<path d="M6.500 16V10.500a5.500 5.500 0 0111 0V16l1.500 2H5z"/><path d="M10 20.500h4"/>',
-    data: '<ellipse cx="12" cy="6" rx="7.500" ry="2.800"/><path d="M4.500 6v12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V6M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/>',
-    info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800v.100"/>',
-    lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>'
-  };
-  var icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${PATHS[name]}</svg>`;
-
   // src/trends-view.ts
   var f = (v) => v.toFixed(1);
   var arrow = { lower: "down", higher: "up", same: "level" };
@@ -1080,6 +1179,9 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
   var ob = { step: 0, cigs: true, weed: true, unit: "joints", day: 1 };
   var toast = "";
   var pasteText = "";
+  var tourStep = 0;
+  var tourReplay = false;
+  var touring = () => data.settings.onboarded && (tourReplay || data.settings.tour_done === false);
   var section = "";
   var trendTab = "overview";
   var report = null;
@@ -1277,6 +1379,12 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       }, "image/png");
     }).catch(() => say("The report picture could not be made on this browser."));
   }
+  function showTourStep() {
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      document.getElementById("tour-title")?.focus({ preventScroll: true });
+    });
+  }
   function openSheet(date) {
     if (!canEditDate(date, today)) return;
     const l = data.logs.find((x) => x.log_date === date);
@@ -1298,13 +1406,13 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     const W2 = 320, H2 = 160, n = h.days.length, w = W2 / n;
     const max = Math.max(1, ...h.days.flatMap((d) => [d.value ?? 0, h.mixedUnits ? 0 : d.target ?? 0])) * 1.1;
     const y = (v) => H2 - v / max * H2;
-    let bars = "", line = "", open = false;
+    let bars2 = "", line = "", open = false;
     h.days.forEach((d, i) => {
       const x = i * w + w * 0.15, bw = w * 0.7;
-      if (d.value === null) bars += `<rect class="missing" x="${x}" y="1" width="${bw}" height="${H2 - 1}" fill="url(#hatch)"/>`;
+      if (d.value === null) bars2 += `<rect class="missing" x="${x}" y="1" width="${bw}" height="${H2 - 1}" fill="url(#hatch)"/>`;
       else {
         const bh = Math.max(3, H2 - y(d.value));
-        bars += `<rect class="bar ${d.value === 0 ? "zero" : d.state}" x="${x}" y="${H2 - bh}" width="${bw}" height="${bh}"/>`;
+        bars2 += `<rect class="bar ${d.value === 0 ? "zero" : d.state}" x="${x}" y="${H2 - bh}" width="${bw}" height="${bh}"/>`;
       }
       if (!h.mixedUnits && d.target !== null) {
         const ly = Math.min(H2 - 1, y(d.target));
@@ -1312,7 +1420,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
         open = true;
       } else open = false;
     });
-    return `<p class="muted small">Top of chart: ${Math.round(max * 10) / 10}</p><svg viewBox="0 0 ${W2} ${H2 + 1}" role="img" aria-label="Bar chart of daily values. The list below has the same data as text."><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatchline"/></pattern></defs>${bars}<line class="axis" x1="0" x2="${W2}" y1="${H2}" y2="${H2}"/><path class="target" d="${line}"/></svg>
+    return `<p class="muted small">Top of chart: ${Math.round(max * 10) / 10}</p><svg viewBox="0 0 ${W2} ${H2 + 1}" role="img" aria-label="Bar chart of daily values. The list below has the same data as text."><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatchline"/></pattern></defs>${bars2}<line class="axis" x1="0" x2="${W2}" y1="${H2}" y2="${H2}"/><path class="target" d="${line}"/></svg>
     <div class="axislabels">${n <= 7 ? h.days.map((d) => `<span>${formatDate(d.date, "EEEEE")}${h.mixedUnits && d.unit ? `<br><small>${d.unit}</small>` : ""}</span>`).join("") : `<span>${formatDate(h.days[0].date, "d MMM")}</span><span>${formatDate(h.days[n - 1].date, "d MMM")}</span>`}</div><p class="muted small">Line: target · Hatched: not logged · Short solid tick: 0</p>`;
   }
   function historyView() {
@@ -1323,8 +1431,8 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     return `<h1>History</h1>${seg("histSub", tracked.map((t) => [t, substanceName(t)]), sub, "pillbar")}${seg("range", [[7, "7 days"], [30, "30 days"]], range, "pillbar")}
     <div class="${sub}">${card(`${sub === "weed" ? `<p class="muted">${h.mixedUnits ? "mixed units" : h.unit}</p>` : ""}${chart(h)}${h.mixedUnits ? '<p class="muted">The target line is hidden while units are mixed.</p>' : ""}<p><b>${h.mixedUnits ? "No average (mixed units)" : h.average === null ? "Avg —" : `Avg ${h.average.toFixed(1)}/day`} · Logged ${h.loggedDays}/${range}</b></p>`)}</div>
     <div>${[...h.days].reverse().map((d) => {
-      const chip = d.state === "on_target" ? "On target" : d.state === "above_target" ? "Above target" : d.state === "not_logged" ? "Not logged" : "";
-      return `<button type="button" class="day" data-act="edit" data-arg="${d.date}" ${canEditDate(d.date, today) ? "" : "disabled"}><span class="grow">${esc(formatDate(d.date))}</span><b>${formatValue(d.value)}${d.unit ? ` ${d.unit}` : ""}</b><span class="muted">${d.target === null ? "no target" : `/ ${formatValue(d.target)}`}</span>${chip ? `<span class="chip ${d.state}">${chip}</span>` : ""}</button>`;
+      const chip2 = d.state === "on_target" ? "On target" : d.state === "above_target" ? "Above target" : d.state === "not_logged" ? "Not logged" : "";
+      return `<button type="button" class="day" data-act="edit" data-arg="${d.date}" ${canEditDate(d.date, today) ? "" : "disabled"}><span class="grow">${esc(formatDate(d.date))}</span><b>${formatValue(d.value)}${d.unit ? ` ${d.unit}` : ""}</b><span class="muted">${d.target === null ? "no target" : `/ ${formatValue(d.target)}`}</span>${chip2 ? `<span class="chip ${d.state}">${chip2}</span>` : ""}</button>`;
     }).join("")}</div>`;
   }
   function trendsView() {
@@ -1389,7 +1497,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       ${btn("Share the calendar file", "calendar", "share", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       <p class="muted small">Open the file and add the events. If asked, use a new calendar called Taper so you can remove them together. Calendar notifications must be on. Alerts repeat even if you have already logged. To change them, delete the old Taper events first, then add new ones. At most 2 a day.</p>`)}`)}
     ${group("data", "data", "Your data", "Copy, restore, export or delete", () => `${card(`<p class="muted">Your only copy is saved by this browser on this device. Back it up now and then.</p><p><b>Move to another browser or phone</b></p>${btn("Copy my data", "copyData", "", "primary")}${copyFallback ? `<p class="muted small">Copying was blocked. Press and hold in the box, choose Select All, then Copy.</p><textarea readonly aria-label="Your Taper data">${esc(copyFallback)}</textarea>` : ""}<p class="muted small">The copied text includes your logs, notes and prices, and anyone who gets it can read it. In the new browser, paste it below or on the welcome screen.</p>${pasteBox()}<p><b>Backup files</b></p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}`)}
-    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`<p>Version 1.4.1 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
+    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.5.0 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
   }
   function render() {
     if (broken) {
@@ -1397,9 +1505,9 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       return;
     }
     const pending = data.settings.onboarded && availability().status === "open";
-    const view = !data.settings.onboarded ? onboarding() : sheet ? sheetView() : report ? reportView() : pauseEnds !== null ? pauseView() : tab === "today" ? todayView() : tab === "trends" ? trendsView() : tab === "history" ? historyView() : tab === "review" ? reviewView() : settingsView();
+    const view = !data.settings.onboarded ? onboarding() : touring() ? tourView(tourStep) : sheet ? sheetView() : report ? reportView() : pauseEnds !== null ? pauseView() : tab === "today" ? todayView() : tab === "trends" ? trendsView() : tab === "history" ? historyView() : tab === "review" ? reviewView() : settingsView();
     const TABS = [["today", "Today"], ["trends", "Trends"], ["history", "History"], ["review", "Review"], ["settings", "Settings"]];
-    const tabs = data.settings.onboarded && !sheet && !report && pauseEnds === null ? `<nav aria-label="Main">${TABS.map(([id, label]) => `<button type="button" data-act="tab" data-arg="${id}" ${tab === id ? 'aria-current="page"' : ""}><span>${icon(id)}${id === "review" && pending ? "<i>1</i>" : ""}</span><em>${label}</em></button>`).join("")}</nav>` : "";
+    const tabs = data.settings.onboarded && !touring() && !sheet && !report && pauseEnds === null ? `<nav aria-label="Main">${TABS.map(([id, label]) => `<button type="button" data-act="tab" data-arg="${id}" ${tab === id ? 'aria-current="page"' : ""}><span>${icon(id)}${id === "review" && pending ? "<i>1</i>" : ""}</span><em>${label}</em></button>`).join("")}</nav>` : "";
     root.innerHTML = `<main>${view}</main>${tabs}`;
     paintReport();
   }
@@ -1423,6 +1531,25 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
   }
   var actions = {
+    tourNext: () => {
+      tourStep = Math.min(TOUR.length - 1, tourStep + 1);
+      showTourStep();
+    },
+    tourBack: () => {
+      tourStep = Math.max(0, tourStep - 1);
+      showTourStep();
+    },
+    tourStart: () => {
+      tourReplay = true;
+      tourStep = 0;
+      showTourStep();
+    },
+    tourEnd: () => {
+      if (data.settings.tour_done === false && !set({ tour_done: true })) return;
+      if (!tourReplay) tab = "today";
+      tourReplay = false;
+      window.scrollTo(0, 0);
+    },
     reportOpen: () => {
       const last = buildReport(data.logs, data.targets, data.settings, today, "last").substances.some((x) => x.loggedDays > 0);
       report = { week: last ? "last" : "current", cigarettes: data.settings.track_cigarettes, weed: false, money: true };
@@ -1553,7 +1680,8 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
         start[key] = value;
       }
       if (ob.weed) start.price_weed_unit = ob.unit;
-      commit({ ...data, settings: { ...data.settings, ...start, track_cigarettes: ob.cigs, track_weed: ob.weed, weed_unit: ob.unit, step_weed_mode: ob.unit === "grams" ? "percent" : "absolute", review_weekday: ob.day, onboarded: true } });
+      tourStep = 0;
+      commit({ ...data, settings: { ...data.settings, ...start, tour_done: false, track_cigarettes: ob.cigs, track_weed: ob.weed, weed_unit: ob.unit, step_weed_mode: ob.unit === "grams" ? "percent" : "absolute", review_weekday: ob.day, onboarded: true } });
       void navigator.storage?.persist?.();
     },
     delta: (a) => {
@@ -1777,7 +1905,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     } else if (sheet) sheet[key] = el.value;
   });
   function tick() {
-    const idle = !sheet && !report && pauseEnds === null;
+    const idle = !touring() && !sheet && !report && pauseEnds === null;
     if (todayString() !== today) {
       today = todayString();
       choices = {};
