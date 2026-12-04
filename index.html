@@ -831,7 +831,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     return `${name}: ${x.substance === "weed" && settings.weed_unit === "grams" ? Math.abs(x.fewer) : `about ${Math.round(Math.abs(x.fewer))}`} ${x.fewer < 0 ? "more" : "fewer"} ${unit} than your starting point of ${start}, over ${x.days} logged ${x.days === 1 ? "day" : "days"}.`;
   }
   function moneyTone(n) {
-    return n > 0 ? { cls: "gain", face: '<span aria-hidden="true">🤑</span> ' } : n < 0 ? { cls: "loss", face: '<span aria-hidden="true">🫣</span> ' } : { cls: "", face: "" };
+    return n > 0 ? { cls: "gain", face: ' <span aria-hidden="true">🤑</span>' } : n < 0 ? { cls: "loss", face: ' <span aria-hidden="true">🫣</span>' } : { cls: "", face: "" };
   }
   function moneyCard(logs, settings, today2, only) {
     const all = (only ? [only] : trackedSubstances(settings)).map((s) => savingsFor(logs, settings, s, today2));
@@ -839,7 +839,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     const ready = all.filter((x) => x.status === "ok");
     const total = sum(ready, "amount"), week = sum(ready, "week");
     const missing = all.some((x) => x.status === "no_price") ? "Add your prices" : all.some((x) => x.status === "no_baseline") ? "Add your starting point" : "";
-    const head = ready.length ? `<p class="figure money-figure ${moneyTone(total).cls}">${moneyTone(total).face}${pounds(total)}</p><p class="money-label">${total < 0 ? "more spent than at your starting rate" : "estimated saving so far"}</p>${ready.some((x) => x.weekDays) ? `<p class="pill money-week ${moneyTone(week).cls}">This week: ${signed(week)}</p>` : ""}` : "";
+    const head = ready.length ? `<p class="figure money-figure ${moneyTone(total).cls}">${pounds(total)}${moneyTone(total).face}</p><p class="money-label">${total < 0 ? "more spent than at your starting rate" : "estimated saving so far"}</p>${ready.some((x) => x.weekDays) ? `<p class="pill money-week ${moneyTone(week).cls}">This week: ${signed(week)}</p>` : ""}` : "";
     return `<section class="card money"><h2>Money saved${only ? ` on ${substanceName(only).toLowerCase()}` : ""}</h2>${head}${all.map((x) => `<p class="muted small">${explain(x, settings)}</p>`).join("")}${missing ? `<button type="button" class="primary" data-act="openMoney">${missing}</button>` : ""}${ready.length ? '<p class="muted small">An estimate from the days you logged and your prices. Unlogged days and today are not counted.</p>' : ""}</section>`;
   }
 
@@ -1329,7 +1329,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     const ready = all.filter((x) => x.status === "ok");
     const total = Math.round(ready.reduce((sum2, x) => sum2 + x.amount, 0) * 100) / 100;
     const missing = all.some((x) => x.status === "no_price") ? "Add your prices" : all.some((x) => x.status === "no_baseline") ? "Add your starting point" : "";
-    const money = ready.length ? `<button type="button" data-act="openSavings" aria-label="Money ${total < 0 ? "spent above your starting rate" : "saved"}: ${pounds(total)}. See details"><span>${total < 0 ? "Extra spent" : "Saved"}</span><b class="money-figure mpill ${moneyTone(total).cls}">${moneyTone(total).face}${pounds(total)}</b></button>` : missing ? `<button type="button" data-act="openMoney" aria-label="${missing}"><span>Saved</span><b class="add-link">Set up</b></button>` : "<div><span>Saved</span><b>—</b></div>";
+    const money = ready.length ? `<button type="button" data-act="openSavings" aria-label="Money ${total < 0 ? "spent above your starting rate" : "saved"}: ${pounds(total)}. See details"><span>${total < 0 ? "You overspent:" : "You saved:"}</span><b class="money-figure mpill ${moneyTone(total).cls}">${pounds(total)}${moneyTone(total).face}</b></button>` : missing ? `<button type="button" data-act="openMoney" aria-label="${missing}"><span>Saved</span><b class="add-link">Set up</b></button>` : "<div><span>Saved</span><b>—</b></div>";
     const logged = data.logs.filter((l) => l.cigarettes !== null || l.weed !== null).length;
     return `<section class="card summary">${money}<div><span>Days logged</span><b>${logged}</b></div><div><span>Next review</span><b>${formatDate(nextReviewDay(today, s.review_weekday), "EEE")}</b></div></section>`;
   }

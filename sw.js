@@ -1,5 +1,5 @@
 // Keeps Taper available offline. Only caches the app itself.
-const CACHE = 'taper-623b88b078';
+const CACHE = 'taper-4f22b8d2c3';
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.add(new Request('./', { cache: 'reload' }))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('taper-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
