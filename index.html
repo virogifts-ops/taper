@@ -175,6 +175,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
 .toursample .figure,.toursample p{text-align:center}
 
 .mpill{display:inline-block;border-radius:999px;padding:3px 10px}.money-figure.gain{color:var(--gain)}.money-figure.loss{color:var(--loss)}.mpill.gain,.pill.money-week.gain{background:var(--gainsoft)}.mpill.loss,.pill.money-week.loss{background:var(--losssoft)}.pill.money-week.gain{color:var(--gain)}.pill.money-week.loss{color:var(--loss)}.card.money .figure.money-figure{text-align:center}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 </style>
 </head>
 <body>
@@ -843,6 +844,60 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     return `<section class="card money"><h2>Money saved${only ? ` on ${substanceName(only).toLowerCase()}` : ""}</h2>${head}${all.map((x) => `<p class="muted small">${explain(x, settings)}</p>`).join("")}${missing ? `<button type="button" class="primary" data-act="openMoney">${missing}</button>` : ""}${ready.length ? '<p class="muted small">An estimate from the days you logged and your prices. Unlogged days and today are not counted.</p>' : ""}</section>`;
   }
 
+  // src/confetti.ts
+  var COLOURS = ["#ff8a45", "#bf4f12", "#9fd47b", "#46752a", "#76d6de", "#f4f2f0", "#efcf55"];
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.getElementById("confetti")) return;
+    const canvas = document.createElement("canvas");
+    canvas.id = "confetti";
+    canvas.setAttribute("aria-hidden", "true");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(dpr, dpr);
+    document.body.appendChild(canvas);
+    const pieces = Array.from({ length: 110 }, () => ({
+      x: Math.random() * w,
+      y: -20 - Math.random() * h * 0.6,
+      size: 6 + Math.random() * 7,
+      vy: 2.2 + Math.random() * 2.8,
+      drift: (Math.random() - 0.5) * 1.6,
+      spin: (Math.random() - 0.5) * 0.3,
+      angle: Math.random() * 6.28,
+      sway: Math.random() * 6.28,
+      colour: COLOURS[Math.floor(Math.random() * COLOURS.length)],
+      round: Math.random() < 0.3
+    }));
+    const start = performance.now();
+    const frame = (now) => {
+      const t = now - start;
+      ctx.clearRect(0, 0, w, h);
+      let alive = false;
+      for (const p2 of pieces) {
+        p2.y += p2.vy;
+        p2.x += p2.drift + Math.sin(p2.sway + t / 400) * 0.8;
+        p2.angle += p2.spin;
+        if (p2.y < h + 20) alive = true;
+        ctx.save();
+        ctx.translate(p2.x, p2.y);
+        ctx.rotate(p2.angle);
+        ctx.fillStyle = p2.colour;
+        ctx.globalAlpha = t > 3800 ? Math.max(0, 1 - (t - 3800) / 700) : 1;
+        if (p2.round) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p2.size / 2, 0, 6.28);
+          ctx.fill();
+        } else ctx.fillRect(-p2.size / 2, -p2.size / 3, p2.size, p2.size * 0.66);
+        ctx.restore();
+      }
+      if (alive && t < 4500) requestAnimationFrame(frame);
+      else canvas.remove();
+    };
+    requestAnimationFrame(frame);
+  }
+
   // src/icons.ts
   var PATHS = {
     today: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
@@ -1502,7 +1557,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       ${btn("Share the calendar file", "calendar", "share", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       <p class="muted small">Open the file and add the events. If asked, use a new calendar called Taper so you can remove them together. Calendar notifications must be on. Alerts repeat even if you have already logged. To change them, delete the old Taper events first, then add new ones. At most 2 a day.</p>`)}`)}
     ${group("data", "data", "Your data", "Copy, restore, export or delete", () => `${card(`<p class="muted">Your only copy is saved by this browser on this device. Back it up now and then.</p><p><b>Move to another browser or phone</b></p>${btn("Copy my data", "copyData", "", "primary")}${copyFallback ? `<p class="muted small">Copying was blocked. Press and hold in the box, choose Select All, then Copy.</p><textarea readonly aria-label="Your Taper data">${esc(copyFallback)}</textarea>` : ""}<p class="muted small">The copied text includes your logs, notes and prices, and anyone who gets it can read it. In the new browser, paste it below or on the welcome screen.</p>${pasteBox()}<p><b>Backup files</b></p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}`)}
-    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.5.3 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
+    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.6.0 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
   }
   function render() {
     if (broken) {
@@ -1515,6 +1570,18 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     const tabs = data.settings.onboarded && !touring() && !sheet && !report && pauseEnds === null ? `<nav aria-label="Main">${TABS.map(([id, label]) => `<button type="button" data-act="tab" data-arg="${id}" ${tab === id ? 'aria-current="page"' : ""}><span>${icon(id)}${id === "review" && pending ? "<i>1</i>" : ""}</span><em>${label}</em></button>`).join("")}</nav>` : "";
     root.innerHTML = `<main>${view}</main>${tabs}`;
     paintReport();
+    celebrate();
+  }
+  var celebrated = /* @__PURE__ */ new Set();
+  function celebrate() {
+    if (!data.settings.onboarded || touring() || sheet || pauseEnds !== null || broken) return;
+    const where = report ? report.week === "last" ? "report" : "" : tab === "review" && availability().status === "open" ? "review" : "";
+    const key = today;
+    if (!where || celebrated.has(key) || (/* @__PURE__ */ new Date(`${today}T12:00:00`)).getDay() !== data.settings.review_weekday) return;
+    const last = buildReport(data.logs, data.targets, data.settings, today, "last");
+    if (!last.substances.some((x) => report ? report[x.substance] && x.change?.direction === "lower" : x.change?.direction === "lower")) return;
+    celebrated.add(key);
+    confetti();
   }
   async function share(name, text2, type) {
     const file = new File([text2], name, { type });
