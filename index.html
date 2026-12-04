@@ -1357,8 +1357,8 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     return `<div class="nav">${iconBtn("left", "Back", "reportClose", "")}<h2>Weekly report</h2><span class="navspace"></span></div>
     ${seg("reportWeek", [["last", "Last week"], ["current", "This week so far"]], r.week)}
     ${ready ? `<img id="report-img" class="reportimg" alt="${esc(`Preview of your report. ${chosen.map((x) => `${substanceName(x.substance)}: ${x.average === null ? "no average" : `${x.average.toFixed(1)} a day`}, ${x.loggedDays} of 7 days logged.`).join(" ")}`)}">
-      ${btn("Share", "reportShare", "", "primary tall", "data-ready disabled")}${btn("Save image", "reportSave", "", "", "data-ready disabled")}` : card(`<p>${empty}</p>`)}
-    <h2>What to include</h2>${card(`${tracked.includes("cigarettes") ? toggle("Cigarettes", "repCigs", r.cigarettes) : ""}${tracked.includes("weed") ? toggle("Weed", "repWeed", r.weed) : ""}${toggle("Money saved", "repMoney", r.money)}${r.money && money === null ? '<p class="muted small">Money needs a price and a starting point for what you include.</p>' : ""}<p class="muted small">Weed is off until you turn it on. Notes are never included. Once you post a picture, others can save and share it.</p>`)}`;
+      ${btn("Share", "reportShare", "", "primary tall", "data-ready disabled")}` : card(`<p>${empty}</p>`)}
+    <h2>What to include</h2>${card(`${tracked.includes("cigarettes") ? toggle("Cigarettes", "repCigs", r.cigarettes) : ""}${tracked.includes("weed") ? toggle("Weed", "repWeed", r.weed) : ""}${toggle("Money saved", "repMoney", r.money)}${r.money && money === null ? '<p class="muted small">Money needs a price and a starting point for what you include.</p>' : ""}<p class="muted small">Notes are never included. Once you post a picture, others can save and share it.</p>`)}`;
   }
   function paintReport() {
     reportFile = null;
@@ -1497,7 +1497,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       ${btn("Share the calendar file", "calendar", "share", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       <p class="muted small">Open the file and add the events. If asked, use a new calendar called Taper so you can remove them together. Calendar notifications must be on. Alerts repeat even if you have already logged. To change them, delete the old Taper events first, then add new ones. At most 2 a day.</p>`)}`)}
     ${group("data", "data", "Your data", "Copy, restore, export or delete", () => `${card(`<p class="muted">Your only copy is saved by this browser on this device. Back it up now and then.</p><p><b>Move to another browser or phone</b></p>${btn("Copy my data", "copyData", "", "primary")}${copyFallback ? `<p class="muted small">Copying was blocked. Press and hold in the box, choose Select All, then Copy.</p><textarea readonly aria-label="Your Taper data">${esc(copyFallback)}</textarea>` : ""}<p class="muted small">The copied text includes your logs, notes and prices, and anyone who gets it can read it. In the new browser, paste it below or on the welcome screen.</p>${pasteBox()}<p><b>Backup files</b></p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}`)}
-    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.5.0 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
+    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.5.1 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
   }
   function render() {
     if (broken) {
@@ -1552,7 +1552,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     },
     reportOpen: () => {
       const last = buildReport(data.logs, data.targets, data.settings, today, "last").substances.some((x) => x.loggedDays > 0);
-      report = { week: last ? "last" : "current", cigarettes: data.settings.track_cigarettes, weed: false, money: true };
+      report = { week: last ? "last" : "current", cigarettes: data.settings.track_cigarettes, weed: data.settings.track_weed, money: true };
       window.scrollTo(0, 0);
     },
     reportClose: () => {
@@ -1571,11 +1571,8 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
         return;
       }
       navigator.share({ files: [file] }).catch((e) => {
-        if (e.name !== "AbortError") say("Could not share. Try Save image.");
+        if (e.name !== "AbortError") say("Could not share. Try again.");
       });
-    },
-    reportSave: () => {
-      if (reportFile) download(reportFile);
     },
     openMoney: () => {
       tab = "settings";
@@ -1881,7 +1878,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     if (!el || el.disabled) return;
     const act = el.dataset.act;
     actions[act](el.dataset.arg ?? "");
-    if (act !== "reportShare" && act !== "reportSave") render();
+    if (act !== "reportShare") render();
   });
   root.addEventListener("change", (e) => {
     const el = e.target;
