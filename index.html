@@ -1088,11 +1088,11 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       y += height + gap;
     }
     if (total !== null) {
-      box(60, 1084, W - 120, 168, 36, C.ember);
-      write(pounds(total), W / 2, 1176, 88, "#ffffff", true);
-      write(total < 0 ? "more than my starting rate (estimate)" : "saved this week (estimate)", W / 2, 1224, 32, "#ffffff");
+      box(60, 1084, W - 120, 168, 36, total < 0 ? "#b3261e" : "#3b7d27");
+      write(total < 0 ? "You overspent:" : "You saved:", W / 2, 1132, 32, "#ffffff");
+      write(`${pounds(total)} ${total < 0 ? "🫣" : "🤑"}`, W / 2, 1210, 84, "#ffffff", true);
     }
-    write("Averages use logged days only. Dashed boxes are not counted.", W / 2, 1297, 26, C.muted);
+    write("Money is an estimate. Averages use logged days only. Dashed boxes are not counted.", W / 2, 1297, 26, C.muted);
     return canvas;
   }
 
@@ -1502,7 +1502,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       ${btn("Share the calendar file", "calendar", "share", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       <p class="muted small">Open the file and add the events. If asked, use a new calendar called Taper so you can remove them together. Calendar notifications must be on. Alerts repeat even if you have already logged. To change them, delete the old Taper events first, then add new ones. At most 2 a day.</p>`)}`)}
     ${group("data", "data", "Your data", "Copy, restore, export or delete", () => `${card(`<p class="muted">Your only copy is saved by this browser on this device. Back it up now and then.</p><p><b>Move to another browser or phone</b></p>${btn("Copy my data", "copyData", "", "primary")}${copyFallback ? `<p class="muted small">Copying was blocked. Press and hold in the box, choose Select All, then Copy.</p><textarea readonly aria-label="Your Taper data">${esc(copyFallback)}</textarea>` : ""}<p class="muted small">The copied text includes your logs, notes and prices, and anyone who gets it can read it. In the new browser, paste it below or on the welcome screen.</p>${pasteBox()}<p><b>Backup files</b></p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}`)}
-    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.5.2 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
+    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.5.3 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
   }
   function render() {
     if (broken) {
