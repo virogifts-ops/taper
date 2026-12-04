@@ -22,7 +22,7 @@
 --glow1:rgba(255,128,48,.3);--glow2:rgba(120,134,170,.17);--glow3:rgba(255,120,40,.22);--well:rgba(40,30,25,.1);--switch:rgba(40,30,25,.22);
 --navbg:linear-gradient(160deg,rgba(255,255,255,.9),rgba(250,246,243,.93));--toast:rgba(23,22,26,.95);--ontoast:#fff;
 --ember:#a8430a;--embersoft:rgba(255,126,48,.14);--grad:linear-gradient(160deg,#ff9c5a,#f57428);--onember:#1c0d04;
---orange:#bf4f12;--leaf:#46752a;--onid:#fff;--ok:#096570;--oksoft:rgba(20,150,165,.12);--warn:#725400;--warnsoft:rgba(220,175,20,.2);
+--gain:#2d6a1b;--gainsoft:rgba(70,150,40,.16);--loss:#b3261e;--losssoft:rgba(210,50,40,.13);--orange:#bf4f12;--leaf:#46752a;--onid:#fff;--ok:#096570;--oksoft:rgba(20,150,165,.12);--warn:#725400;--warnsoft:rgba(220,175,20,.2);
 --round:Outfit,-apple-system,system-ui,sans-serif;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0e0e11;--text:#f6f5f3;--muted:#a9a7ad;
 --glass:linear-gradient(155deg,rgba(255,255,255,.105),rgba(255,255,255,.04) 45%,rgba(255,255,255,.065));
@@ -31,7 +31,7 @@
 --glow1:rgba(255,122,40,.27);--glow2:rgba(190,196,214,.15);--glow3:rgba(255,110,30,.2);--well:rgba(255,255,255,.1);--switch:rgba(255,255,255,.14);
 --navbg:linear-gradient(160deg,rgba(58,58,66,.86),rgba(28,28,33,.9));--toast:rgba(246,245,243,.95);--ontoast:#141416;
 --ember:#ff8a45;--embersoft:rgba(255,126,48,.15);--grad:linear-gradient(160deg,#ff9c5a,#f26a1f);
---orange:#ff8a45;--leaf:#9fd47b;--onid:#141008;--ok:#76d6de;--oksoft:rgba(80,200,215,.14);--warn:#efcf55;--warnsoft:rgba(235,200,60,.14)}}
+--gain:#a6e07f;--gainsoft:rgba(130,210,90,.16);--loss:#ff9a90;--losssoft:rgba(255,100,90,.16);--orange:#ff8a45;--leaf:#9fd47b;--onid:#141008;--ok:#76d6de;--oksoft:rgba(80,200,215,.14);--warn:#efcf55;--warnsoft:rgba(235,200,60,.14)}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg)}
 body{color:var(--text);font:16px/1.45 var(--round);-webkit-text-size-adjust:100%;min-height:100vh}
@@ -173,6 +173,8 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
 .tourbars{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:104px}.tourbars i{width:24px;border-radius:7px;background:var(--grad)}.tourbars i.gap{height:100%;background:none;border:1.5px dashed var(--muted);opacity:.5}
 .tournav{display:flex;gap:10px;margin-top:auto;padding-top:6px}.tournav button:not(.primary){min-width:96px}
 .toursample .figure,.toursample p{text-align:center}
+
+.mpill{display:inline-block;border-radius:999px;padding:3px 10px}.money-figure.gain{color:var(--gain)}.money-figure.loss{color:var(--loss)}.mpill.gain,.pill.money-week.gain{background:var(--gainsoft)}.mpill.loss,.pill.money-week.loss{background:var(--losssoft)}.pill.money-week.gain{color:var(--gain)}.pill.money-week.loss{color:var(--loss)}.card.money .figure.money-figure{text-align:center}
 </style>
 </head>
 <body>
@@ -828,13 +830,16 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     if (x.status === "no_days") return `${name}: starting point ${start}. Savings count from your next finished, logged day.`;
     return `${name}: ${x.substance === "weed" && settings.weed_unit === "grams" ? Math.abs(x.fewer) : `about ${Math.round(Math.abs(x.fewer))}`} ${x.fewer < 0 ? "more" : "fewer"} ${unit} than your starting point of ${start}, over ${x.days} logged ${x.days === 1 ? "day" : "days"}.`;
   }
+  function moneyTone(n) {
+    return n > 0 ? { cls: "gain", face: '<span aria-hidden="true">🤑</span> ' } : n < 0 ? { cls: "loss", face: '<span aria-hidden="true">🫣</span> ' } : { cls: "", face: "" };
+  }
   function moneyCard(logs, settings, today2, only) {
     const all = (only ? [only] : trackedSubstances(settings)).map((s) => savingsFor(logs, settings, s, today2));
     if (!all.length) return "";
     const ready = all.filter((x) => x.status === "ok");
     const total = sum(ready, "amount"), week = sum(ready, "week");
     const missing = all.some((x) => x.status === "no_price") ? "Add your prices" : all.some((x) => x.status === "no_baseline") ? "Add your starting point" : "";
-    const head = ready.length ? `<p class="figure money-figure">${pounds(total)}</p><p class="money-label">${total < 0 ? "more spent than at your starting rate" : "estimated saving so far"}</p>${ready.some((x) => x.weekDays) ? `<p class="pill money-week">This week: ${signed(week)}</p>` : ""}` : "";
+    const head = ready.length ? `<p class="figure money-figure ${moneyTone(total).cls}">${moneyTone(total).face}${pounds(total)}</p><p class="money-label">${total < 0 ? "more spent than at your starting rate" : "estimated saving so far"}</p>${ready.some((x) => x.weekDays) ? `<p class="pill money-week ${moneyTone(week).cls}">This week: ${signed(week)}</p>` : ""}` : "";
     return `<section class="card money"><h2>Money saved${only ? ` on ${substanceName(only).toLowerCase()}` : ""}</h2>${head}${all.map((x) => `<p class="muted small">${explain(x, settings)}</p>`).join("")}${missing ? `<button type="button" class="primary" data-act="openMoney">${missing}</button>` : ""}${ready.length ? '<p class="muted small">An estimate from the days you logged and your prices. Unlogged days and today are not counted.</p>' : ""}</section>`;
   }
 
@@ -1324,7 +1329,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     const ready = all.filter((x) => x.status === "ok");
     const total = Math.round(ready.reduce((sum2, x) => sum2 + x.amount, 0) * 100) / 100;
     const missing = all.some((x) => x.status === "no_price") ? "Add your prices" : all.some((x) => x.status === "no_baseline") ? "Add your starting point" : "";
-    const money = ready.length ? `<button type="button" data-act="openSavings" aria-label="Money ${total < 0 ? "spent above your starting rate" : "saved"}: ${pounds(total)}. See details"><span>${total < 0 ? "Extra spent" : "Saved"}</span><b class="money-figure">${pounds(total)}</b></button>` : missing ? `<button type="button" data-act="openMoney" aria-label="${missing}"><span>Saved</span><b class="add-link">Set up</b></button>` : "<div><span>Saved</span><b>—</b></div>";
+    const money = ready.length ? `<button type="button" data-act="openSavings" aria-label="Money ${total < 0 ? "spent above your starting rate" : "saved"}: ${pounds(total)}. See details"><span>${total < 0 ? "Extra spent" : "Saved"}</span><b class="money-figure mpill ${moneyTone(total).cls}">${moneyTone(total).face}${pounds(total)}</b></button>` : missing ? `<button type="button" data-act="openMoney" aria-label="${missing}"><span>Saved</span><b class="add-link">Set up</b></button>` : "<div><span>Saved</span><b>—</b></div>";
     const logged = data.logs.filter((l) => l.cigarettes !== null || l.weed !== null).length;
     return `<section class="card summary">${money}<div><span>Days logged</span><b>${logged}</b></div><div><span>Next review</span><b>${formatDate(nextReviewDay(today, s.review_weekday), "EEE")}</b></div></section>`;
   }
@@ -1497,7 +1502,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       ${btn("Share the calendar file", "calendar", "share", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       <p class="muted small">Open the file and add the events. If asked, use a new calendar called Taper so you can remove them together. Calendar notifications must be on. Alerts repeat even if you have already logged. To change them, delete the old Taper events first, then add new ones. At most 2 a day.</p>`)}`)}
     ${group("data", "data", "Your data", "Copy, restore, export or delete", () => `${card(`<p class="muted">Your only copy is saved by this browser on this device. Back it up now and then.</p><p><b>Move to another browser or phone</b></p>${btn("Copy my data", "copyData", "", "primary")}${copyFallback ? `<p class="muted small">Copying was blocked. Press and hold in the box, choose Select All, then Copy.</p><textarea readonly aria-label="Your Taper data">${esc(copyFallback)}</textarea>` : ""}<p class="muted small">The copied text includes your logs, notes and prices, and anyone who gets it can read it. In the new browser, paste it below or on the welcome screen.</p>${pasteBox()}<p><b>Backup files</b></p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}`)}
-    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.5.1 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
+    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.5.2 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
   }
   function render() {
     if (broken) {
