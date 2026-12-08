@@ -176,6 +176,8 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
 
 .mpill{display:inline-block;border-radius:999px;padding:3px 10px}.money-figure.gain{color:var(--gain)}.money-figure.loss{color:var(--loss)}.mpill.gain,.pill.money-week.gain{background:var(--gainsoft)}.mpill.loss,.pill.money-week.loss{background:var(--losssoft)}.pill.money-week.gain{color:var(--gain)}.pill.money-week.loss{color:var(--loss)}.card.money .figure.money-figure{text-align:center}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.meta .linkbtn{all:unset;box-sizing:border-box;cursor:pointer;color:var(--orange);font-size:13px;font-weight:600;min-height:44px;margin:-14px 0;display:inline-flex;align-items:center;text-align:left}.meta .linkbtn:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:8px}
+.banner.warn p{margin:6px 0 10px}.banner.warn button{margin-top:6px}.dial .big.static{display:flex;flex-direction:column;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -395,7 +397,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     const weekStart = weekStartFor(today2, settings.review_weekday);
     const none = { weekStart, status: "none" };
     if (!trackedSubstances(settings).length || !isReviewEligible(weekStart, firstLog)) return none;
-    const latest = activeRow(targets, today2);
+    const latest = activeRow(targets.filter((t) => t.source !== "manual"), today2);
     if (latest && daysBetween(weekStart, latest.week_start) < 7) return none;
     const state = states.find((s) => s.week_start === weekStart);
     if (!state) return { weekStart, status: "open" };
@@ -414,7 +416,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     const u = s === "weed" ? unit : void 0;
     return logs.filter((l) => l.log_date >= since && l.log_date <= today2 && valueOf(l, s, u) === 0).length;
   }
-  var isInReviewedWeek = (date, targets) => targets.some((t) => {
+  var isInReviewedWeek = (date, targets) => targets.filter((t) => t.source !== "manual").some((t) => {
     const age = daysBetween(t.week_start, date);
     return age >= 1 && age <= 7;
   });
@@ -1222,6 +1224,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
   var UNITS = ["joints", "grams", "sessions", "hits"];
   var root = document.getElementById("app");
   var PAUSE_SECONDS = 300;
+  var tgt = null;
   var pauseEnds = null;
   var calReview = true;
   var hidden = /* @__PURE__ */ new Set();
@@ -1360,7 +1363,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       <button type="button" class="big" data-act="edit" data-arg="${today}" aria-label="${name} today: ${value === null ? "not logged" : value}. Edit value and note"><span>${formatValue(value)}</span><small>${value === 0 ? "0 logged" : "today"}</small></button>
       ${btn(`+`, "delta", `${sub}:${step}`, "round add", `aria-label="Add ${step} ${name}"`)}</div>
       <div class="meter" aria-hidden="true"><i style="width:${fill}%"></i></div>
-      <div class="meta"><span>${targetLabel(target)}</span><span>${note}</span></div>
+      <div class="meta">${target !== null ? btn(`${targetLabel(target)} · Change`, "tgtOpen", sub, "linkbtn", `aria-label="${name} target is ${formatValue(target)}. Change it"`) : `<span>${targetLabel(target)}</span>`}<span>${note}</span></div>
       ${value === null ? btn("Log 0 today", "delta", `${sub}:zero`, "zero-btn", `aria-label="Log 0 ${name} today"`) : ""}</section>`;
     }
     if (tracked.length) {
@@ -1397,6 +1400,18 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
   }
   var remaining = () => Math.max(0, Math.ceil((pauseEnds - Date.now()) / 1e3));
   var mmss = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+  function tgtView() {
+    const { sub, value, confirm: asking } = tgt, unit = data.settings.weed_unit, name = substanceName(sub);
+    const now = activeTarget(data.targets, today, sub, unit) ?? value, step = precisionFor(sub, unit);
+    const up = value > now, same = value === now;
+    const warn = "Raising your target is okay if it has been hard going. Just try not to raise it too much. A higher target means taking a few steps backwards, and it can slow the progress you have already made.";
+    return `<div class="nav">${iconBtn("left", "Back", "tgtClose", "")}<h2>Change my target</h2><span class="navspace"></span></div>
+    <div class="${sub}">${card(`<h2><i class="key"></i>${name}</h2><p class="muted">Current target: <b>${formatValue(now)}</b> a day${sub === "weed" ? ` (${unit})` : ""}. Past days keep the target they had.</p>
+      <div class="dial">${btn("−", "tgtDelta", -1, "round minus", `aria-label="Lower the target by ${step}" ${value <= 0 ? "disabled" : ""}`)}<div class="big static"><span>${formatValue(value)}</span><small>${up ? "higher" : same ? "no change" : "lower"}</small></div>${btn("+", "tgtDelta", 1, "round add", `aria-label="Raise the target by ${step}"`)}</div>`)}</div>
+    ${up ? `<div class="banner warn" role="status"><b>Heads up</b><p>${warn}</p></div>` : ""}
+    ${asking ? `<div class="banner warn" role="alertdialog" aria-labelledby="tgt-q"><b id="tgt-q">Raise your target to ${formatValue(value)}?</b><p>You can change it again later.</p>${btn(`Yes, raise it to ${formatValue(value)}`, "tgtSave", "", "primary tall")}${btn("Go back", "tgtBack")}</div>` : btn("Save target", "tgtSave", "", "primary tall", same ? "disabled" : "")}
+    <p class="muted small center">Struggling? A small, steady change usually beats a big jump either way.</p>`;
+  }
   function pauseView() {
     const left = remaining();
     return `<div class="pause">${brand("stack small-stack")}<h1>Take a moment</h1><p class="lead">The NHS says cravings usually only last a few minutes. Give this one some time.</p>
@@ -1557,7 +1572,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       ${btn("Share the calendar file", "calendar", "share", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       <p class="muted small">Open the file and add the events. If asked, use a new calendar called Taper so you can remove them together. Calendar notifications must be on. Alerts repeat even if you have already logged. To change them, delete the old Taper events first, then add new ones. At most 2 a day.</p>`)}`)}
     ${group("data", "data", "Your data", "Copy, restore, export or delete", () => `${card(`<p class="muted">Your only copy is saved by this browser on this device. Back it up now and then.</p><p><b>Move to another browser or phone</b></p>${btn("Copy my data", "copyData", "", "primary")}${copyFallback ? `<p class="muted small">Copying was blocked. Press and hold in the box, choose Select All, then Copy.</p><textarea readonly aria-label="Your Taper data">${esc(copyFallback)}</textarea>` : ""}<p class="muted small">The copied text includes your logs, notes and prices, and anyone who gets it can read it. In the new browser, paste it below or on the welcome screen.</p>${pasteBox()}<p><b>Backup files</b></p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}`)}
-    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.6.0 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
+    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.7.0 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
   }
   function render() {
     if (broken) {
@@ -1565,9 +1580,9 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       return;
     }
     const pending = data.settings.onboarded && availability().status === "open";
-    const view = !data.settings.onboarded ? onboarding() : touring() ? tourView(tourStep) : sheet ? sheetView() : report ? reportView() : pauseEnds !== null ? pauseView() : tab === "today" ? todayView() : tab === "trends" ? trendsView() : tab === "history" ? historyView() : tab === "review" ? reviewView() : settingsView();
+    const view = !data.settings.onboarded ? onboarding() : touring() ? tourView(tourStep) : sheet ? sheetView() : tgt ? tgtView() : report ? reportView() : pauseEnds !== null ? pauseView() : tab === "today" ? todayView() : tab === "trends" ? trendsView() : tab === "history" ? historyView() : tab === "review" ? reviewView() : settingsView();
     const TABS = [["today", "Today"], ["trends", "Trends"], ["history", "History"], ["review", "Review"], ["settings", "Settings"]];
-    const tabs = data.settings.onboarded && !touring() && !sheet && !report && pauseEnds === null ? `<nav aria-label="Main">${TABS.map(([id, label]) => `<button type="button" data-act="tab" data-arg="${id}" ${tab === id ? 'aria-current="page"' : ""}><span>${icon(id)}${id === "review" && pending ? "<i>1</i>" : ""}</span><em>${label}</em></button>`).join("")}</nav>` : "";
+    const tabs = data.settings.onboarded && !touring() && !sheet && !report && !tgt && pauseEnds === null ? `<nav aria-label="Main">${TABS.map(([id, label]) => `<button type="button" data-act="tab" data-arg="${id}" ${tab === id ? 'aria-current="page"' : ""}><span>${icon(id)}${id === "review" && pending ? "<i>1</i>" : ""}</span><em>${label}</em></button>`).join("")}</nav>` : "";
     root.innerHTML = `<main>${view}</main>${tabs}`;
     paintReport();
     celebrate();
@@ -1626,6 +1641,45 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       const last = buildReport(data.logs, data.targets, data.settings, today, "last").substances.some((x) => x.loggedDays > 0);
       report = { week: last ? "last" : "current", cigarettes: data.settings.track_cigarettes, weed: data.settings.track_weed, money: true };
       window.scrollTo(0, 0);
+    },
+    tgtOpen: (a) => {
+      const sub = a, cur = activeTarget(data.targets, today, sub, data.settings.weed_unit);
+      if (cur !== null) {
+        tgt = { sub, value: cur, confirm: false };
+        window.scrollTo(0, 0);
+      }
+    },
+    tgtClose: () => {
+      tgt = null;
+      window.scrollTo(0, 0);
+    },
+    tgtBack: () => {
+      tgt.confirm = false;
+    },
+    tgtDelta: (a) => {
+      const step = precisionFor(tgt.sub, data.settings.weed_unit);
+      tgt.value = Math.min(999, Math.max(0, Math.round((tgt.value + Number(a) * step) * 10) / 10));
+      tgt.confirm = false;
+    },
+    tgtSave: () => {
+      const { sub, value, confirm: asked } = tgt, unit = data.settings.weed_unit;
+      const now = activeTarget(data.targets, today, sub, unit);
+      if (now === null || value === now) return;
+      if (value > now && !asked) {
+        tgt.confirm = true;
+        return;
+      }
+      const base = activeRow(data.targets, today), existing = data.targets.find((t) => t.week_start === today);
+      const row = {
+        ...existing ?? { ...base, week_start: today, source: "manual", avg_cigarettes: null, avg_weed: null, logged_days: 0 },
+        created_at: (/* @__PURE__ */ new Date()).toISOString(),
+        ...sub === "cigarettes" ? { cigarettes_target: value } : { weed_target: value, weed_unit: unit }
+      };
+      if (commit(writeTarget(data, row))) {
+        tgt = null;
+        window.scrollTo(0, 0);
+        say(`${substanceName(sub)} target is now ${formatValue(value)} a day.`);
+      }
     },
     reportClose: () => {
       report = null;
