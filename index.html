@@ -562,7 +562,6 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
   }
 
   // src/lib/trends.ts
-  var MIN_MONTH_DAYS = 15;
   var MIN_WEEKDAY_SAMPLES = 3;
   function directionOf(recent, previous) {
     const tolerance = Math.max(0.05, previous * 0.05);
@@ -631,7 +630,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     }
     return {
       last7: compare(7, MIN_LOGGED_DAYS),
-      last30: compare(30, MIN_MONTH_DAYS),
+      last30: compare(30, MIN_LOGGED_DAYS),
       weeks: allWeeks.slice(-12),
       rolling,
       weekdays,
@@ -1209,14 +1208,14 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
     return `<div class="columns">${days.map((d) => `<div aria-label="${WEEKDAYS[d.day]}: ${d.average === null ? "not enough data" : `${f(d.average)} per day`}"><b>${d.average === null ? "—" : f(d.average)}</b><div class="col">${d.average === null ? "" : `<i style="height:${d.average / max * 100}%"></i>`}</div><span>${WEEKDAYS[d.day].slice(0, 3)}</span></div>`).join("")}</div>${note}${weekday !== null && weekend !== null ? `<p class="muted">Weekdays ${f(weekday)}/day, weekends ${f(weekend)}/day.</p>` : ""}<p class="muted small">Last 8 weeks. A day needs 3 logs to show.</p>`;
   }
   function trendsBody(t, startDay) {
-    const month = t.last30.recent !== null, c = month ? t.last30 : t.last7, days = c.days, need = month ? 15 : 4;
+    const c = t.last30, days = c.days, need = 4;
     const hero = `<section class="card hero"><p class="muted">Last ${days} full days</p>${c.recent === null ? `<p class="figure">—</p><p class="muted">Log at least ${need} of the last ${days} days to see this average. So far: ${c.recentLogged}.</p>` : `<p class="figure">${f(c.recent)}<small> a day</small></p>${pill(c)}<p class="muted small">${c.direction === null ? `A comparison appears once the ${days} days before also have ${need} logs.` : `Compared with ${f(c.previous)} a day in the ${days} days before.`}</p>`}</section>`;
     const s = t.sinceStart;
     const since = s ? `<section class="card"><h2>Since your first full week</h2><div class="stats two"><div><b>${f(s.first.average)}</b><span>Week of ${formatDate(s.first.start, "d MMM")}</span></div><div><b>${f(s.latest.average)}</b><span>Week of ${formatDate(s.latest.start, "d MMM")}</span></div></div><p>${Math.abs(s.change) < 0.05 ? "The daily average is unchanged." : `The daily average is ${f(Math.abs(s.change))} ${s.change < 0 ? "lower" : "higher"}${s.percent === null ? "" : ` (${Math.round(Math.abs(s.percent))}%)`}.`}</p><p class="muted small">A full week has at least 4 logged days.</p></section>` : "";
-    return { overview: `${hero}<section class="card"><h2>7-day average</h2>${rollingChart(t)}</section>
+    return { overview: `${hero}<section class="card"><h2>30-day trend</h2><p class="muted small">Each point averages the 7 days up to it.</p>${rollingChart(t)}</section>
     <section class="card"><h2>Last 30 days</h2><div class="stats"><div><b>${t.onTarget.of ? `${t.onTarget.hit}/${t.onTarget.of}` : "—"}</b><span>Days on target</span></div><div><b>${t.zeroDays}</b><span>Zero days</span></div><div><b>${t.loggedDays30}/30</b><span>Days logged</span></div></div></section>`, patterns: `${since}${t.weeks.length ? `<section class="card"><h2>Week by week</h2>${weekRows(t)}<p class="muted small">Average per day. Weeks with fewer than 4 logs have no average.</p></section>` : ""}
     <section class="card"><h2>By day of the week</h2>${weekdayChart(t, startDay)}</section>
-    ${comparison("7 days against the 7 before", t.last7, 4)}${comparison("30 days against the 30 before", t.last30, 15)}` };
+    ${comparison("7 days against the 7 before", t.last7, 4)}${comparison("30 days against the 30 before", t.last30, 4)}` };
   }
 
   // src/app.ts
@@ -1572,7 +1571,7 @@ nav i{position:absolute;top:-8px;right:-10px;background:var(--text);color:var(--
       ${btn("Share the calendar file", "calendar", "share", "", !s.daily_reminder_time && !s.nudge_time && !calReview ? "disabled" : "")}
       <p class="muted small">Open the file and add the events. If asked, use a new calendar called Taper so you can remove them together. Calendar notifications must be on. Alerts repeat even if you have already logged. To change them, delete the old Taper events first, then add new ones. At most 2 a day.</p>`)}`)}
     ${group("data", "data", "Your data", "Copy, restore, export or delete", () => `${card(`<p class="muted">Your only copy is saved by this browser on this device. Back it up now and then.</p><p><b>Move to another browser or phone</b></p>${btn("Copy my data", "copyData", "", "primary")}${copyFallback ? `<p class="muted small">Copying was blocked. Press and hold in the box, choose Select All, then Copy.</p><textarea readonly aria-label="Your Taper data">${esc(copyFallback)}</textarea>` : ""}<p class="muted small">The copied text includes your logs, notes and prices, and anyone who gets it can read it. In the new browser, paste it below or on the welcome screen.</p>${pasteBox()}<p><b>Backup files</b></p>${btn("Export JSON (full backup)", "export", "json")}${btn("Export CSV (daily logs)", "export", "csv")}<label class="file">Restore a backup<input type="file" accept=".json,application/json" data-change="restore"></label>${btn("Delete all data", "wipe")}`)}`)}
-    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.7.2 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
+    ${group("about", "info", "About and support", "Version, privacy and UK help lines", () => card(`${btn("Replay the tutorial", "tourStart")}<p>Version 1.7.3 (web)</p><p>All data stays on this device. Anything you export goes where you send it.</p><p><b>Support</b></p><p>Taper is not medical advice. A doctor, pharmacist or stop-smoking service can help you plan. These contacts are for the UK.</p><a href="https://www.nhs.uk/better-health/quit-smoking/" target="_blank" rel="noopener noreferrer">NHS Quit Smoking website</a><a href="tel:03001231044">Smokefree helpline (England): 0300 123 1044</a><a href="tel:03001236600">FRANK, drug advice incl. cannabis: 0300 123 6600</a><a href="https://www.talktofrank.com/" target="_blank" rel="noopener noreferrer">FRANK website</a>`))}`;
   }
   function render() {
     if (broken) {
